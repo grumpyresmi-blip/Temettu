@@ -1,0 +1,2351 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TEFAS 2027 — Portföy & Kâr Realizasyonu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-base: #050814;
+      --bg-surface: rgba(12, 19, 39, 0.78);
+      --bg-surface-strong: rgba(15, 24, 48, 0.92);
+      --bg-well: rgba(6, 11, 26, 0.72);
+      --border-glass: rgba(56, 189, 248, 0.16);
+      --border-cyan: rgba(56, 189, 248, 0.36);
+      --border-emerald: rgba(16, 185, 129, 0.42);
+      --text-primary: #F8FAFC;
+      --text-secondary: #94A3B8;
+      --text-muted: #64748B;
+      --cyan: #38BDF8;
+      --cyan-deep: #0284C7;
+      --emerald: #10B981;
+      --emerald-bright: #34D399;
+      --indigo: #818CF8;
+      --amber: #FBBF24;
+      --rose: #FB7185;
+      --radius-xl: 20px;
+      --radius-lg: 15px;
+      --radius-md: 11px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      max-width: 100%;
+      overflow-x: hidden;
+      background-color: var(--bg-base);
+      color: var(--text-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Prevent inner spans/svgs from intercepting mobile taps */
+    button * {
+      pointer-events: none;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .truncate {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Ambient Sapphire & Cyan Glow Orbs */
+    .ambient-bg {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(75px);
+      opacity: 0.32;
+    }
+
+    .orb-1 {
+      width: 280px;
+      height: 280px;
+      background: #1D4ED8;
+      top: -80px;
+      left: -60px;
+    }
+
+    .orb-2 {
+      width: 240px;
+      height: 240px;
+      background: #0891B2;
+      top: 32%;
+      right: -80px;
+    }
+
+    .orb-3 {
+      width: 260px;
+      height: 260px;
+      background: #4F46E5;
+      bottom: -60px;
+      left: 15%;
+    }
+
+    /* Layout Shell */
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 12px 12px 92px;
+    }
+
+    /* Header */
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .brand-wrap {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .brand-badge {
+      width: 36px;
+      height: 36px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.25), rgba(129, 140, 248, 0.25));
+      border: 1px solid var(--border-cyan);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--cyan);
+      font-weight: 800;
+      font-size: 13px;
+      flex-shrink: 0;
+      box-shadow: 0 4px 16px rgba(2, 132, 199, 0.25);
+    }
+
+    .brand-title {
+      font-size: 16px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0;
+      color: var(--text-primary);
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin: 0;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 12.5px;
+      padding: 9px 12px;
+      min-height: 40px;
+      cursor: pointer;
+      transition: transform 0.12s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+      text-decoration: none;
+    }
+
+    .btn:active {
+      transform: scale(0.97);
+    }
+
+    .btn-sm {
+      min-height: 34px;
+      padding: 6px 10px;
+      font-size: 11.5px;
+      border-radius: 9px;
+    }
+
+    .btn-xs {
+      min-height: 30px;
+      padding: 4px 8px;
+      font-size: 11px;
+      border-radius: 8px;
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, #0284C7, #2563EB);
+      color: #FFFFFF;
+      border-color: rgba(125, 211, 252, 0.35);
+      box-shadow: 0 6px 18px rgba(2, 132, 199, 0.32);
+    }
+
+    .btn-emerald {
+      background: linear-gradient(135deg, #059669, #10B981);
+      color: #031510;
+      border-color: rgba(110, 231, 183, 0.5);
+      box-shadow: 0 6px 20px rgba(16, 185, 129, 0.32);
+    }
+
+    .btn-secondary {
+      background: rgba(30, 41, 75, 0.72);
+      color: var(--text-primary);
+      border-color: var(--border-glass);
+    }
+
+    .btn-indigo {
+      background: rgba(99, 102, 241, 0.18);
+      color: #C7D2FE;
+      border-color: rgba(129, 140, 248, 0.35);
+    }
+
+    .btn-danger {
+      background: rgba(244, 63, 94, 0.14);
+      color: #FDA4AF;
+      border-color: rgba(251, 113, 133, 0.3);
+    }
+
+    /* Risk Profile Switcher */
+    .profile-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .profile-btn {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-glass);
+      border-radius: 12px;
+      padding: 8px 6px;
+      color: var(--text-secondary);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      min-height: 48px;
+      transition: all 0.18s ease;
+    }
+
+    .profile-btn strong {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .profile-btn span {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      color: var(--text-muted);
+    }
+
+    .profile-btn.active {
+      background: linear-gradient(160deg, rgba(14, 116, 144, 0.38), rgba(30, 58, 138, 0.48));
+      border-color: var(--cyan);
+      box-shadow: 0 4px 16px rgba(56, 189, 248, 0.18);
+    }
+
+    .profile-btn.active span {
+      color: var(--cyan);
+    }
+
+    /* Glass Cards */
+    .glass-card {
+      background: var(--bg-surface);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid var(--border-glass);
+      border-radius: var(--radius-xl);
+      padding: 14px;
+      margin-bottom: 12px;
+      box-shadow: 0 10px 30px rgba(2, 6, 23, 0.45);
+    }
+
+    /* Hero Portfolio Card */
+    .hero-card {
+      background: linear-gradient(155deg, rgba(15, 29, 64, 0.92) 0%, rgba(8, 15, 36, 0.95) 60%, rgba(6, 40, 56, 0.88) 100%);
+      border: 1px solid var(--border-cyan);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .hero-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--cyan);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      margin-bottom: 2px;
+    }
+
+    .hero-total {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #FFFFFF;
+      line-height: 1.15;
+    }
+
+    .hero-sub {
+      font-size: 11px;
+      color: var(--text-secondary);
+      margin-top: 3px;
+    }
+
+    .sparkline-box {
+      width: 112px;
+      height: 50px;
+      flex-shrink: 0;
+      background: rgba(5, 8, 20, 0.45);
+      border: 1px solid rgba(56, 189, 248, 0.16);
+      border-radius: 12px;
+      padding: 4px;
+    }
+
+    .hero-metrics {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .metric-well {
+      background: var(--bg-well);
+      border: 1px solid rgba(148, 163, 184, 0.12);
+      border-radius: 14px;
+      padding: 10px;
+      min-width: 0;
+    }
+
+    .metric-well-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      margin-bottom: 3px;
+    }
+
+    .metric-well-val {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .metric-well-desc {
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: 3px;
+      line-height: 1.3;
+    }
+
+    /* Section Headings */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .section-title {
+      font-size: 14.5px;
+      font-weight: 800;
+      margin: 0;
+      color: var(--text-primary);
+    }
+
+    .section-desc {
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin: 0 0 10px;
+    }
+
+    /* Category Allocation Progress Bars */
+    .cat-bar-row {
+      margin-bottom: 9px;
+    }
+
+    .cat-bar-row:last-child {
+      margin-bottom: 0;
+    }
+
+    .cat-bar-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11.5px;
+      margin-bottom: 4px;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: 7px;
+      background: rgba(15, 23, 42, 0.9);
+      border-radius: 999px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .inner-balance-strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 7px;
+      margin-top: 11px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(56, 189, 248, 0.14);
+    }
+
+    .mini-stat {
+      background: var(--bg-well);
+      border-radius: 10px;
+      padding: 7px 9px;
+      font-size: 10.5px;
+    }
+
+    /* Filter Chips */
+    .filter-row {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      margin-bottom: 10px;
+      scrollbar-width: none;
+    }
+
+    .filter-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .chip-btn {
+      background: var(--bg-well);
+      border: 1px solid var(--border-glass);
+      color: var(--text-secondary);
+      border-radius: 999px;
+      padding: 6px 11px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      min-height: 32px;
+    }
+
+    .chip-btn.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--cyan);
+      color: var(--cyan);
+    }
+
+    /* Holding Cards */
+    .holding-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-glass);
+      border-radius: 18px;
+      padding: 13px;
+      margin-bottom: 10px;
+    }
+
+    .holding-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 9px;
+    }
+
+    .code-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 8px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 800;
+      background: rgba(56, 189, 248, 0.14);
+      color: var(--cyan);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+    }
+
+    .cat-tag {
+      font-size: 10.5px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 6px;
+      background: rgba(148, 163, 184, 0.12);
+      color: var(--text-secondary);
+    }
+
+    .holding-name {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-top: 4px;
+    }
+
+    .holding-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--bg-well);
+      border-radius: 12px;
+      padding: 8px;
+      margin-bottom: 9px;
+    }
+
+    .hg-cell span {
+      display: block;
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    .hg-cell strong {
+      display: block;
+      font-size: 12px;
+      margin-top: 2px;
+    }
+
+    .quick-price-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: rgba(5, 8, 20, 0.52);
+      border: 1px solid rgba(56, 189, 248, 0.14);
+      border-radius: 11px;
+      padding: 6px 9px;
+      margin-bottom: 9px;
+    }
+
+    .inline-price-input {
+      width: 102px;
+      min-height: 34px;
+      background: rgba(15, 23, 42, 0.95);
+      border: 1px solid var(--border-cyan);
+      border-radius: 8px;
+      color: #FFFFFF;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 8px;
+      text-align: right;
+      outline: none;
+    }
+
+    .realize-box {
+      border-radius: 12px;
+      padding: 9px 10px;
+      background: rgba(16, 185, 129, 0.08);
+      border: 1px solid rgba(16, 185, 129, 0.25);
+    }
+
+    .realize-box.waiting {
+      background: rgba(15, 23, 42, 0.65);
+      border-color: rgba(148, 163, 184, 0.16);
+    }
+
+    /* Forms & Inputs */
+    .field {
+      margin-bottom: 11px;
+    }
+
+    .lbl {
+      display: block;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      margin-bottom: 5px;
+    }
+
+    .input {
+      width: 100%;
+      min-height: 42px;
+      background: rgba(5, 8, 20, 0.85);
+      border: 1px solid var(--border-cyan);
+      border-radius: 11px;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 13.5px;
+      padding: 8px 11px;
+      outline: none;
+    }
+
+    .input:focus {
+      border-color: var(--emerald);
+      box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.2);
+    }
+
+    .preset-amount-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .seg-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: var(--bg-well);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border-glass);
+    }
+
+    .seg-btn {
+      min-height: 36px;
+      border-radius: 9px;
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      padding: 6px 8px;
+    }
+
+    .seg-btn.active {
+      background: rgba(56, 189, 248, 0.22);
+      color: #FFFFFF;
+      box-shadow: 0 2px 8px rgba(2, 132, 199, 0.25);
+    }
+
+    /* Checkbox Catalog Groups in Splitter Tab */
+    .cat-group-box {
+      background: var(--bg-well);
+      border: 1px solid var(--border-glass);
+      border-radius: 14px;
+      padding: 10px;
+      margin-bottom: 9px;
+    }
+
+    .cat-group-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 8px;
+      font-size: 11.5px;
+      font-weight: 800;
+    }
+
+    .preset-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .preset-item {
+      border: 1px solid rgba(56, 189, 248, 0.15);
+      background: rgba(13, 21, 42, 0.72);
+      border-radius: 11px;
+      padding: 8px 10px;
+      transition: border-color 0.16s ease, background 0.16s ease;
+    }
+
+    .preset-item.checked {
+      border-color: var(--emerald);
+      background: rgba(16, 185, 129, 0.13);
+    }
+
+    .preset-toggle-btn {
+      width: 100%;
+      background: transparent;
+      border: none;
+      padding: 0;
+      color: var(--text-primary);
+      font-family: inherit;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      cursor: pointer;
+      text-align: left;
+      min-height: 32px;
+    }
+
+    .tick-box {
+      width: 20px;
+      height: 20px;
+      border-radius: 6px;
+      border: 1.5px solid rgba(148, 163, 184, 0.5);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      flex-shrink: 0;
+      background: rgba(5, 8, 20, 0.6);
+    }
+
+    .preset-item.checked .tick-box {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #031510;
+      font-weight: 900;
+    }
+
+    .preset-price-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed rgba(56, 189, 248, 0.24);
+    }
+
+    .preset-price-input {
+      width: 120px;
+      min-height: 36px;
+      background: rgba(5, 8, 20, 0.9);
+      border: 1px solid var(--border-cyan);
+      border-radius: 9px;
+      color: #FFFFFF;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 5px 8px;
+      text-align: right;
+      outline: none;
+    }
+
+    .plan-item {
+      background: var(--bg-well);
+      border: 1px solid rgba(56, 189, 248, 0.16);
+      border-radius: 12px;
+      padding: 9px 10px;
+      margin-bottom: 7px;
+    }
+
+    /* KAP Checklist */
+    .kap-item {
+      width: 100%;
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      background: var(--bg-well);
+      border: 1px solid var(--border-glass);
+      border-radius: 11px;
+      padding: 9px 10px;
+      margin-bottom: 7px;
+      color: var(--text-primary);
+      font-family: inherit;
+      font-size: 12px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .kap-item.checked {
+      border-color: var(--emerald);
+      background: rgba(16, 185, 129, 0.11);
+    }
+
+    .kap-item.checked .tick-box {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #031510;
+      font-weight: 900;
+    }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: rgba(6, 11, 25, 0.94);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-top: 1px solid var(--border-glass);
+      padding: 7px 10px calc(7px + env(safe-area-inset-bottom));
+    }
+
+    .bottom-nav-inner {
+      max-width: 480px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+    }
+
+    .nav-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      color: var(--text-secondary);
+      padding: 7px 6px;
+      min-height: 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 3px;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      background: rgba(56, 189, 248, 0.15);
+      border-color: rgba(56, 189, 248, 0.35);
+      color: var(--cyan);
+    }
+
+    .tab-view {
+      display: none;
+    }
+
+    .tab-view.active {
+      display: block;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(2, 6, 23, 0.82);
+      backdrop-filter: blur(8px);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 460px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #0B1226;
+      border: 1px solid var(--border-cyan);
+      border-radius: 22px;
+      padding: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-120%);
+      z-index: 80;
+      background: rgba(15, 23, 42, 0.96);
+      border: 1px solid var(--emerald);
+      color: #FFFFFF;
+      padding: 10px 15px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+      transition: transform 0.25s ease;
+      max-width: calc(100vw - 24px);
+      text-align: center;
+    }
+
+    .toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .toast.err {
+      border-color: var(--rose);
+    }
+
+    .c-emerald { color: var(--emerald-bright); }
+    .c-rose { color: var(--rose); }
+    .c-cyan { color: var(--cyan); }
+    .c-amber { color: var(--amber); }
+    .c-muted { color: var(--text-secondary); }
+  </style>
+</head>
+<body>
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="orb orb-1"></div>
+    <div class="orb orb-2"></div>
+    <div class="orb orb-3"></div>
+  </div>
+
+  <div id="toastBox" class="toast" role="status" aria-live="polite"></div>
+
+  <main class="app-shell">
+    <!-- HEADER -->
+    <header class="top-header">
+      <div class="brand-wrap">
+        <div class="brand-badge mono">27</div>
+        <div style="min-width:0;">
+          <h1 class="brand-title truncate">TEFAS 2027</h1>
+          <p class="brand-sub truncate">Ana Portföy &amp; Tam Adet Kâr</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn btn-secondary btn-xs" data-action="load-sample">Örnek Yükle</button>
+        <button type="button" class="btn btn-danger btn-xs" data-action="reset-all">0'la</button>
+      </div>
+    </header>
+
+    <!-- RISK PROFILE PILLS -->
+    <section aria-label="Risk Profili">
+      <div id="profileButtons" class="profile-grid"></div>
+    </section>
+
+    <!-- HERO PORTFOLIO CARD -->
+    <section class="glass-card hero-card" aria-label="Portföy Özeti">
+      <div class="hero-top">
+        <div style="min-width:0;">
+          <div class="hero-label">Şu Anki Toplam Param</div>
+          <div id="heroTotalVal" class="hero-total mono">0,00 ₺</div>
+          <div id="heroTotalSub" class="hero-sub">Fonlar: 0,00 ₺ • Kasa: 0,00 ₺</div>
+        </div>
+        <div class="sparkline-box" id="heroSparkline" aria-hidden="true"></div>
+      </div>
+
+      <div class="hero-metrics">
+        <div class="metric-well">
+          <div class="metric-well-title">Cebimden Çıkan Ana Para</div>
+          <div id="heroPrincipalVal" class="metric-well-val mono">0,00 ₺</div>
+          <div class="metric-well-desc">Kârı başka fona aktarsan bile değişmez</div>
+        </div>
+        <div class="metric-well">
+          <div class="metric-well-title">Toplam Net Kazancım</div>
+          <div id="heroNetProfitVal" class="metric-well-val mono c-emerald">+0,00 ₺ (%0,0)</div>
+          <div class="metric-well-desc">Açık kâr + kasa ve % getiri</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 1: PORTFÖYÜM -->
+    <section id="tab-portfolio" class="tab-view active">
+      <div class="glass-card">
+        <div class="section-head">
+          <h2 class="section-title">2027 Hedef Dağılım Dengesi</h2>
+          <span id="profileBadgeText" class="mono c-cyan" style="font-size:11px; font-weight:700;">Dengeli</span>
+        </div>
+        <div id="categoryBarsContainer"></div>
+        <div id="innerBalanceStrip" class="inner-balance-strip"></div>
+      </div>
+
+      <div class="section-head" style="margin-top:4px;">
+        <h2 class="section-title">Portföydeki Fonlarım</h2>
+        <button type="button" class="btn btn-primary btn-sm" data-action="open-add-modal">+ Yeni Fon Ekle</button>
+      </div>
+
+      <div id="categoryFilterRow" class="filter-row"></div>
+      <div id="holdingsListContainer"></div>
+    </section>
+
+    <!-- TAB 2: DAĞITIM & ALIM -->
+    <section id="tab-split" class="tab-view">
+      <div class="glass-card">
+        <div class="section-head">
+          <h2 class="section-title">Haftalık TEFAS Alım Dağıtıcı</h2>
+          <span id="splitProfileTag" class="mono c-cyan" style="font-size:11px; font-weight:700;">Dengeli</span>
+        </div>
+        <p class="section-desc">Alım yapacağın fonların kutucuğunu işaretle; sistem 2027 ağırlıklarına göre kaç tam adet alacağını hesaplasın.</p>
+
+        <div class="field">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:5px;">
+            <label class="lbl" for="buyAmountInput" style="margin:0;">Haftalık Alım Tutarı (TL)</label>
+            <button type="button" class="btn btn-indigo btn-xs mono" data-action="use-vault-amount">Kasayı Yaz</button>
+          </div>
+          <input id="buyAmountInput" type="number" inputmode="decimal" min="0" step="100" placeholder="Örn: 10000" class="input mono" />
+          <div class="preset-amount-row">
+            <button type="button" class="btn btn-secondary btn-xs mono" data-action="set-buy-amount" data-val="2500">2.500 ₺</button>
+            <button type="button" class="btn btn-secondary btn-xs mono" data-action="set-buy-amount" data-val="5000">5.000 ₺</button>
+            <button type="button" class="btn btn-secondary btn-xs mono" data-action="set-buy-amount" data-val="10000">10.000 ₺</button>
+            <button type="button" class="btn btn-secondary btn-xs mono" data-action="set-buy-amount" data-val="25000">25.000 ₺</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="lbl">Alım Kaynağı</label>
+          <div class="seg-toggle">
+            <button type="button" id="srcPocketBtn" class="seg-btn active" data-action="set-source" data-src="pocket">Cebimden Yeni Nakit</button>
+            <button type="button" id="srcVaultBtn" class="seg-btn" data-action="set-source" data-src="vault">Kasadan (Kârdan Kullan)</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <label class="lbl">Seçili Kategoriler %100'den Azsa</label>
+          <div class="seg-toggle">
+            <button type="button" id="modePropBtn" class="seg-btn active" data-action="set-split-mode" data-mode="proportional">Seçili Fonlara Oransal Tam Dağıt</button>
+            <button type="button" id="modeParkBtn" class="seg-btn" data-action="set-split-mode" data-mode="cash_park">Eksik Ağırlığı Dolar Parkta Tut</button>
+          </div>
+        </div>
+
+        <div class="field">
+          <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:6px;">
+            <label class="lbl" style="margin:0;">TEFAS 2027 Fon Kutucukları</label>
+            <button type="button" class="btn btn-secondary btn-xs" data-action="clear-selected-codes">Seçimi Temizle</button>
+          </div>
+          <div id="catalogChecklistContainer"></div>
+        </div>
+
+        <div id="splitResultContainer"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: KASA & REHBER -->
+    <section id="tab-vault" class="tab-view">
+      <div class="glass-card">
+        <div class="section-head">
+          <h2 class="section-title">Gerçekleşmiş Kâr Kasası</h2>
+          <span class="mono c-emerald" style="font-size:11px; font-weight:700;">Tam Adet Kâr</span>
+        </div>
+        <div class="metric-well" style="margin-bottom:10px;">
+          <div class="metric-well-title">Kasadaki Kullanılabilir Kâr</div>
+          <div id="vaultBalanceText" class="hero-total mono c-emerald" style="font-size:22px;">0,00 ₺</div>
+          <div class="metric-well-desc">Realize ettiğin kârlar burada birikir. Yeni fona aktardığında cebinden çıkan ana para değişmez.</div>
+        </div>
+        <div class="grid-2" style="margin-bottom:10px;">
+          <button type="button" class="btn btn-secondary btn-sm" data-action="open-vault-modal">Kasayı Manuel Düzenle</button>
+          <button type="button" class="btn btn-danger btn-sm" data-action="reset-vault-only">Kasayı 0'la</button>
+        </div>
+        <div id="vaultLogsContainer"></div>
+      </div>
+
+      <div class="glass-card">
+        <h2 class="section-title" style="margin-bottom:4px;">5 Soruluk KAP Fon Kontrolü</h2>
+        <p class="section-desc">Yeni bir fon almadan önce KAP raporundan bu 5 maddeyi kontrol et:</p>
+        <div id="kapChecklistContainer"></div>
+      </div>
+
+      <div class="glass-card">
+        <h2 class="section-title" style="margin-bottom:4px;">Yedekleme &amp; Sıfırlama</h2>
+        <p class="section-desc">Verilerin tarayıcı hafızasında (<span class="mono">tefas_2027_portfolio_v6</span>) saklanır. İstersen JSON olarak yedekleyebilirsin.</p>
+        <div class="grid-2" style="margin-bottom:8px;">
+          <button type="button" class="btn btn-primary btn-sm" data-action="export-json">JSON Yedek İndir</button>
+          <button type="button" class="btn btn-indigo btn-sm" data-action="copy-json">Panoya Kopyala</button>
+        </div>
+        <div class="grid-2" style="margin-bottom:8px;">
+          <label class="btn btn-secondary btn-sm" style="margin:0; cursor:pointer;">
+            JSON Yedek Yükle
+            <input id="importJsonInput" type="file" accept=".json,application/json" style="display:none;" />
+          </label>
+          <button type="button" class="btn btn-secondary btn-sm" data-action="load-sample">Örnek Portföy Yükle</button>
+        </div>
+        <button type="button" class="btn btn-danger btn-sm" style="width:100%;" data-action="reset-all">Tüm Verileri 0'la</button>
+      </div>
+    </section>
+  </main>
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="bottom-nav" aria-label="Ana Menü">
+    <div class="bottom-nav-inner">
+      <button type="button" class="nav-btn active" data-action="switch-tab" data-tab="portfolio">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+        <span>Portföyüm</span>
+      </button>
+      <button type="button" class="nav-btn" data-action="switch-tab" data-tab="split">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20"/><path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+        <span>Dağıtım &amp; Alım</span>
+      </button>
+      <button type="button" class="nav-btn" data-action="switch-tab" data-tab="vault">
+        <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="14" rx="2"/><path d="M16 13h.01"/><path d="M6 6V4a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2"/></svg>
+        <span>Kasa &amp; Rehber</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- ADD / EDIT HOLDING MODAL -->
+  <div id="holdingModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="holdingModalTitle">
+    <div class="modal-sheet">
+      <div class="section-head">
+        <h3 id="holdingModalTitle" class="section-title">Yeni Fon Ekle</h3>
+        <button type="button" class="btn btn-secondary btn-xs" data-action="close-modals">Kapat</button>
+      </div>
+      <form id="holdingForm">
+        <input type="hidden" id="editHoldingId" value="" />
+        <div class="field">
+          <label class="lbl" for="fCategory">2027 Kategori</label>
+          <select id="fCategory" class="input">
+            <option value="usd_cash">Dolar / Nakit Park</option>
+            <option value="us_equities">ABD Piyasaları</option>
+            <option value="precious_metals">Altın ve Gümüş</option>
+            <option value="europe">Avrupa Piyasası</option>
+            <option value="blockchain">Blockchain Teması</option>
+          </select>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label class="lbl" for="fCode">TEFAS Kodu</label>
+            <input id="fCode" type="text" maxlength="6" required placeholder="Örn: AFA" class="input mono" style="text-transform:uppercase; font-weight:800;" />
+          </div>
+          <div class="field">
+            <label class="lbl" for="fUnits">Adet (Lot)</label>
+            <input id="fUnits" type="number" inputmode="decimal" step="0.0001" min="0.0001" required placeholder="Örn: 500" class="input mono" />
+          </div>
+        </div>
+        <div class="field">
+          <label class="lbl" for="fName">Fon Adı (İsteğe Bağlı)</label>
+          <input id="fName" type="text" placeholder="Örn: Ak Portföy Amerika Yabancı Hisse" class="input" />
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label class="lbl" for="fAvgCost">Ortalama Maliyet (₺)</label>
+            <input id="fAvgCost" type="number" inputmode="decimal" step="0.000001" min="0.000001" required placeholder="14.80" class="input mono" />
+          </div>
+          <div class="field">
+            <label class="lbl" for="fCurPrice">Güncel Fiyat (₺)</label>
+            <input id="fCurPrice" type="number" inputmode="decimal" step="0.000001" min="0.000001" required placeholder="17.60" class="input mono" />
+          </div>
+        </div>
+        <div class="grid-2" style="margin-top:6px;">
+          <button type="button" class="btn btn-secondary" data-action="close-modals">Vazgeç</button>
+          <button type="submit" class="btn btn-primary">Kaydet</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- VAULT MANUAL EDIT MODAL -->
+  <div id="vaultModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="vaultModalTitle">
+    <div class="modal-sheet">
+      <div class="section-head">
+        <h3 id="vaultModalTitle" class="section-title">Kasa Bakiyesini Düzenle</h3>
+        <button type="button" class="btn btn-secondary btn-xs" data-action="close-modals">Kapat</button>
+      </div>
+      <form id="vaultForm">
+        <div class="field">
+          <label class="lbl" for="vaultManualInput">Kasadaki Gerçekleşmiş Kâr Tutarı (TL)</label>
+          <input id="vaultManualInput" type="number" inputmode="decimal" step="0.01" min="0" required class="input mono" />
+        </div>
+        <div class="grid-2">
+          <button type="button" class="btn btn-secondary" data-action="close-modals">Vazgeç</button>
+          <button type="submit" class="btn btn-emerald">Kasayı Güncelle</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const STORAGE_KEY = 'tefas_2027_portfolio_v6';
+
+      const CATEGORIES = {
+        usd_cash: { label: 'Dolar / Nakit Park', short: 'Dolar Park', color: '#38BDF8' },
+        us_equities: { label: 'ABD Piyasaları', short: 'ABD', color: '#818CF8' },
+        precious_metals: { label: 'Altın ve Gümüş', short: 'Altın/Gümüş', color: '#FBBF24' },
+        europe: { label: 'Avrupa Piyasası', short: 'Avrupa', color: '#34D399' },
+        blockchain: { label: 'Blockchain Teması', short: 'Blockchain', color: '#F472B6' }
+      };
+
+      const RISK_PROFILES = {
+        defensive: {
+          label: 'Savunmacı',
+          tag: '55/15/23/5/2',
+          weights: { usd_cash: 55, us_equities: 15, precious_metals: 23, europe: 5, blockchain: 2 }
+        },
+        balanced: {
+          label: 'Dengeli',
+          tag: '44/25/22/6/3',
+          weights: { usd_cash: 44, us_equities: 25, precious_metals: 22, europe: 6, blockchain: 3 }
+        },
+        aggressive: {
+          label: 'Atak',
+          tag: '25/38/20/10/7',
+          weights: { usd_cash: 25, us_equities: 38, precious_metals: 20, europe: 10, blockchain: 7 }
+        }
+      };
+
+      const TEFAS_CATALOG = [
+        { code: 'TDG', name: 'İş Portföy Yabancı Borçlanma (%30 Nakit + %6,4 Bekleyen)', category: 'usd_cash', subRole: 'tdg', targetWeight: 36.4 },
+        { code: 'ZPF', name: 'Ziraat Portföy Katılım (Döviz / Dış Borçlanma)', category: 'usd_cash', subRole: 'zpf', targetWeight: 7.5 },
+
+        { code: 'AFA', name: 'Ak Portföy Amerika Yabancı Hisse', category: 'us_equities', subRole: null, targetWeight: 11.2 },
+        { code: 'AFS', name: 'Ak Portföy Sağlık Sektörü Yabancı Hisse', category: 'us_equities', subRole: null, targetWeight: 5.0 },
+        { code: 'TFF', name: 'TEB Portföy Amerika Teknoloji Yabancı BYF', category: 'us_equities', subRole: null, targetWeight: 5.0 },
+        { code: 'GUH', name: 'Garanti Portföy Yabancı Teknoloji Hisse', category: 'us_equities', subRole: null, targetWeight: 3.7 },
+
+        { code: 'KZL', name: 'Kuveyt Türk Portföy Altın Katılım', category: 'precious_metals', subRole: 'gold', targetWeight: 8.8 },
+        { code: 'GOL', name: 'Garanti Portföy Altın Fonu', category: 'precious_metals', subRole: 'gold', targetWeight: 4.4 },
+        { code: 'GTA', name: 'Garanti Portföy Altın Katılım Fonu', category: 'precious_metals', subRole: 'gold', targetWeight: 4.4 },
+        { code: 'KGM', name: 'Kuveyt Türk Portföy Gümüş Katılım', category: 'precious_metals', subRole: 'silver', targetWeight: 2.6 },
+        { code: 'YZG', name: 'Yapı Kredi Portföy Gümüş Fon Sepeti', category: 'precious_metals', subRole: 'silver', targetWeight: 1.8 },
+
+        { code: 'AFV', name: 'Ak Portföy Avrupa Yabancı Hisse', category: 'europe', subRole: null, targetWeight: 6.1 },
+
+        { code: 'GBV', name: 'Garanti Portföy Blockchain Teknolojileri Fonu', category: 'blockchain', subRole: null, targetWeight: 3.1 }
+      ];
+
+      const KAP_QUESTIONS = [
+        { id: 'kap1', title: '1. Yönetim Ücreti & Gider Kesintisi', desc: 'Yıllık yönetim ücreti benzer fonlara göre makul seviyede mi?' },
+        { id: 'kap2', title: '2. Strateji & Karşılaştırma Ölçütü', desc: 'Fon dağılım raporunda en az %80 ilgili temayı taşıyor mu?' },
+        { id: 'kap3', title: '3. Yatırımcı Sayısı & Fon Büyüklüğü', desc: 'Fon büyüklüğü ve yatırımcı sayısı sağlıklı likidite sunuyor mu?' },
+        { id: 'kap4', title: '4. Likidite / Valör Günleri', desc: 'Alış ve satış valör süreleri (T+1 / T+2 / T+3) planına uygun mu?' },
+        { id: 'kap5', title: '5. Risk Değeri (1-7 Ölçeği)', desc: 'Fonun risk seviyesi seçtiğin risk profiliyle uyumlu mu?' }
+      ];
+
+      let state = {
+        holdings: [],
+        principal: 0,
+        realizedCash: 0,
+        riskProfile: 'balanced',
+        buySource: 'pocket',
+        splitMode: 'proportional',
+        selectedCodes: [],
+        presetPrices: {},
+        vaultLogs: [],
+        kapChecks: {},
+        activeFilter: 'all',
+        latestPlan: null
+      };
+
+      /* Formatting Helpers */
+      function fmtTRY(num) {
+        const val = Number.isFinite(num) ? num : 0;
+        return val.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' ₺';
+      }
+
+      function fmtPrice(num) {
+        const val = Number.isFinite(num) ? num : 0;
+        return val.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 6 }) + ' ₺';
+      }
+
+      function fmtUnits(num) {
+        const val = Number.isFinite(num) ? num : 0;
+        return val.toLocaleString('tr-TR', { minimumFractionDigits: 0, maximumFractionDigits: 4 });
+      }
+
+      function showToast(msg, isError) {
+        try {
+          const el = document.getElementById('toastBox');
+          if (!el) return;
+          el.textContent = msg;
+          el.classList.toggle('err', Boolean(isError));
+          el.classList.add('show');
+          clearTimeout(showToast._timer);
+          showToast._timer = setTimeout(function () {
+            el.classList.remove('show');
+          }, 2600);
+        } catch (err) {}
+      }
+
+      /* Calculations */
+      function getHoldingsValue() {
+        return state.holdings.reduce(function (sum, h) {
+          return sum + (h.units * h.currentPrice);
+        }, 0);
+      }
+
+      function getHoldingsCost() {
+        return state.holdings.reduce(function (sum, h) {
+          return sum + (h.units * h.avgCost);
+        }, 0);
+      }
+
+      function getTotalWealth() {
+        return getHoldingsValue() + state.realizedCash;
+      }
+
+      function inferSubRole(code, name, category) {
+        const upCode = String(code || '').toUpperCase();
+        const lowName = String(name || '').toLowerCase();
+        const preset = TEFAS_CATALOG.find(function (p) { return p.code === upCode; });
+        if (preset && preset.subRole) return preset.subRole;
+        if (category === 'precious_metals') {
+          if (upCode === 'KGM' || upCode === 'YZG' || lowName.indexOf('gümüş') !== -1 || lowName.indexOf('gumus') !== -1) {
+            return 'silver';
+          }
+          return 'gold';
+        }
+        if (category === 'usd_cash') {
+          if (upCode === 'TDG') return 'tdg';
+          if (upCode === 'ZPF') return 'zpf';
+        }
+        return null;
+      }
+
+      /* Persistence & Sanitization */
+      function saveState() {
+        try {
+          const payload = {
+            holdings: state.holdings,
+            principal: state.principal,
+            realizedCash: state.realizedCash,
+            riskProfile: state.riskProfile,
+            splitMode: state.splitMode,
+            presetPrices: state.presetPrices,
+            vaultLogs: state.vaultLogs,
+            kapChecks: state.kapChecks,
+            // Legacy compatibility fields
+            funds: state.holdings,
+            netPrincipalContributed: state.principal
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+        } catch (err) {
+          showToast('Hafızaya kaydedilemedi.', true);
+        }
+      }
+
+      function sanitizeState() {
+        if (!Array.isArray(state.holdings)) state.holdings = [];
+        state.holdings = state.holdings.filter(function (h) {
+          return h && h.code && Number(h.units) > 0 && Number(h.currentPrice) > 0;
+        }).map(function (h, idx) {
+          return {
+            id: h.id || ('h_' + Date.now() + '_' + idx),
+            code: String(h.code).trim().toUpperCase(),
+            name: String(h.name || h.code).trim(),
+            category: CATEGORIES[h.category] ? h.category : 'usd_cash',
+            units: Number(h.units),
+            avgCost: Number(h.avgCost) > 0 ? Number(h.avgCost) : Number(h.currentPrice),
+            currentPrice: Number(h.currentPrice)
+          };
+        });
+
+        if (!Number.isFinite(state.realizedCash) || state.realizedCash < 0) {
+          state.realizedCash = 0;
+        }
+        if (!Number.isFinite(state.principal) || state.principal < 0) {
+          state.principal = 0;
+        }
+        // Prevent ghost negative or leftover principal when portfolio & cash are completely empty
+        if (state.holdings.length === 0 && state.realizedCash < 0.01) {
+          state.principal = 0;
+          state.realizedCash = 0;
+        }
+        if (!RISK_PROFILES[state.riskProfile]) {
+          state.riskProfile = 'balanced';
+        }
+        if (state.splitMode !== 'cash_park' && state.splitMode !== 'proportional') {
+          state.splitMode = 'proportional';
+        }
+        if (!Array.isArray(state.vaultLogs)) state.vaultLogs = [];
+        if (!state.presetPrices || typeof state.presetPrices !== 'object') state.presetPrices = {};
+        if (!state.kapChecks || typeof state.kapChecks !== 'object') state.kapChecks = {};
+      }
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            const loadedHoldings = Array.isArray(parsed.holdings) ? parsed.holdings : (Array.isArray(parsed.funds) ? parsed.funds : []);
+            state.holdings = loadedHoldings;
+
+            if (typeof parsed.realizedCash === 'number') {
+              state.realizedCash = parsed.realizedCash;
+            } else if (Array.isArray(parsed.vaultLogs)) {
+              state.realizedCash = parsed.vaultLogs.reduce(function (s, l) { return s + (Number(l.amountTL) || 0); }, 0);
+            } else {
+              state.realizedCash = 0;
+            }
+
+            if (typeof parsed.principal === 'number') {
+              state.principal = parsed.principal;
+            } else if (typeof parsed.netPrincipalContributed === 'number') {
+              state.principal = parsed.netPrincipalContributed;
+            } else {
+              state.principal = getHoldingsCost();
+            }
+
+            state.riskProfile = parsed.riskProfile || 'balanced';
+            state.splitMode = parsed.splitMode || 'proportional';
+            state.presetPrices = parsed.presetPrices || {};
+            state.vaultLogs = Array.isArray(parsed.vaultLogs) ? parsed.vaultLogs : [];
+            state.kapChecks = parsed.kapChecks || {};
+
+            sanitizeState();
+            state.selectedCodes = state.holdings.slice(0, 3).map(function (h) { return h.code; });
+            saveState();
+            return;
+          }
+        } catch (err) {}
+
+        resetAll(false);
+      }
+
+      function resetAll(notify) {
+        state.holdings = [];
+        state.principal = 0;
+        state.realizedCash = 0;
+        state.selectedCodes = [];
+        state.presetPrices = {};
+        state.vaultLogs = [];
+        state.activeFilter = 'all';
+        state.latestPlan = null;
+        saveState();
+        renderAll();
+        if (notify) showToast('Tüm veriler sıfırlandı (0,00 ₺).');
+      }
+
+      function loadSample(notify) {
+        state.holdings = [
+          { id: 'h_tdg', code: 'TDG', name: 'İş Portföy Yabancı Borçlanma (%30 Nakit + %6,4 Bekleyen)', category: 'usd_cash', units: 9680, avgCost: 3.55, currentPrice: 3.76 },
+          { id: 'h_zpf', code: 'ZPF', name: 'Ziraat Portföy Katılım (Döviz / Dış Borçlanma)', category: 'usd_cash', units: 1440, avgCost: 4.90, currentPrice: 5.20 },
+          { id: 'h_afa', code: 'AFA', name: 'Ak Portföy Amerika Yabancı Hisse', category: 'us_equities', units: 636, avgCost: 14.80, currentPrice: 17.60 },
+          { id: 'h_kzl', code: 'KZL', name: 'Kuveyt Türk Portföy Altın Katılım', category: 'precious_metals', units: 1041, avgCost: 7.20, currentPrice: 8.45 },
+          { id: 'h_yzg', code: 'YZG', name: 'Yapı Kredi Portföy Gümüş Fon Sepeti', category: 'precious_metals', units: 183, avgCost: 8.90, currentPrice: 9.82 },
+          { id: 'h_afv', code: 'AFV', name: 'Ak Portföy Avrupa Yabancı Hisse', category: 'europe', units: 976, avgCost: 5.80, currentPrice: 6.25 },
+          { id: 'h_gbv', code: 'GBV', name: 'Garanti Portföy Blockchain Teknolojileri Fonu', category: 'blockchain', units: 620, avgCost: 4.50, currentPrice: 5.00 }
+        ];
+        state.realizedCash = 0;
+        state.principal = Number(getHoldingsCost().toFixed(2));
+        state.riskProfile = 'balanced';
+        state.selectedCodes = ['AFA', 'KZL', 'YZG', 'GBV'];
+        state.vaultLogs = [];
+        sanitizeState();
+        saveState();
+        renderAll();
+        if (notify) showToast('Görseldeki örnek 2027 portföyü yüklendi.');
+      }
+
+      /* Render Functions */
+      function renderHeaderAndHero() {
+        const profile = RISK_PROFILES[state.riskProfile] || RISK_PROFILES.balanced;
+        document.getElementById('profileButtons').innerHTML = Object.keys(RISK_PROFILES).map(function (key) {
+          const p = RISK_PROFILES[key];
+          return '<button type="button" class="profile-btn ' + (state.riskProfile === key ? 'active' : '') + '" data-action="set-profile" data-profile="' + key + '">' +
+            '<strong>' + p.label + '</strong>' +
+            '<span>' + p.tag + '</span>' +
+          '</button>';
+        }).join('');
+
+        const holdingsVal = getHoldingsValue();
+        const totalWealth = getTotalWealth();
+        const principal = state.principal;
+        const netProfit = totalWealth - principal;
+        const netPct = principal > 0 ? (netProfit / principal) * 100 : 0;
+
+        document.getElementById('heroTotalVal').textContent = fmtTRY(totalWealth);
+        document.getElementById('heroTotalSub').textContent = 'Fonlar: ' + fmtTRY(holdingsVal) + ' • Kasa: ' + fmtTRY(state.realizedCash);
+        document.getElementById('heroPrincipalVal').textContent = fmtTRY(principal);
+
+        const profitEl = document.getElementById('heroNetProfitVal');
+        const sign = netProfit >= 0 ? '+' : '';
+        profitEl.textContent = sign + fmtTRY(netProfit) + ' (' + sign + '%' + netPct.toFixed(1).replace('.', ',') + ')';
+        profitEl.className = 'metric-well-val mono ' + (netProfit >= 0 ? 'c-emerald' : 'c-rose');
+
+        // SVG Growth Sparkline (dashed principal baseline vs total value)
+        const sparkEl = document.getElementById('heroSparkline');
+        const baseRatio = totalWealth > 0 ? Math.min(0.88, Math.max(0.18, principal / Math.max(totalWealth, principal))) : 0.55;
+        const baseY = Math.round(42 * baseRatio);
+        const endY = netProfit >= 0 ? Math.max(6, baseY - 14) : Math.min(38, baseY + 12);
+        const midY1 = Math.round((baseY + endY) / 2 + 3);
+        const midY2 = Math.round((baseY + endY) / 2 - 2);
+        const lineColor = netProfit >= 0 ? '#34D399' : '#FB7185';
+
+        sparkEl.innerHTML =
+          '<svg width="100%" height="100%" viewBox="0 0 104 42" preserveAspectRatio="none">' +
+            '<line x1="2" y1="' + baseY + '" x2="102" y2="' + baseY + '" stroke="#64748B" stroke-width="1.2" stroke-dasharray="3 3" />' +
+            '<path d="M 2 ' + baseY + ' Q 34 ' + midY1 + ', 64 ' + midY2 + ' T 102 ' + endY + '" fill="none" stroke="' + lineColor + '" stroke-width="2.4" stroke-linecap="round" />' +
+            '<circle cx="102" cy="' + endY + '" r="3.2" fill="' + lineColor + '" />' +
+          '</svg>';
+
+        document.getElementById('profileBadgeText').textContent = profile.label;
+        document.getElementById('splitProfileTag').textContent = profile.label;
+      }
+
+      function renderPortfolioTab() {
+        const profile = RISK_PROFILES[state.riskProfile] || RISK_PROFILES.balanced;
+        const holdingsVal = getHoldingsValue();
+
+        // Category Progress Bars
+        const barsHtml = Object.keys(CATEGORIES).map(function (catKey) {
+          const cat = CATEGORIES[catKey];
+          const targetPct = profile.weights[catKey] || 0;
+          const catVal = state.holdings.filter(function (h) { return h.category === catKey; })
+            .reduce(function (s, h) { return s + (h.units * h.currentPrice); }, 0);
+          const actualPct = holdingsVal > 0 ? (catVal / holdingsVal) * 100 : 0;
+          const fillWidth = Math.min(100, targetPct > 0 ? (actualPct / targetPct) * 100 : (actualPct > 0 ? 100 : 0));
+
+          return '<div class="cat-bar-row">' +
+            '<div class="cat-bar-meta">' +
+              '<span style="display:inline-flex; align-items:center; gap:6px; font-weight:700;">' +
+                '<span class="dot" style="background:' + cat.color + ';"></span>' +
+                '<span>' + cat.label + '</span>' +
+              '</span>' +
+              '<span class="mono" style="font-size:11px;">' +
+                '<strong style="color:' + cat.color + ';">%' + actualPct.toFixed(1).replace('.', ',') + '</strong>' +
+                '<span class="c-muted"> / Hedef %' + targetPct + '</span>' +
+              '</span>' +
+            '</div>' +
+            '<div class="bar-track">' +
+              '<div class="bar-fill" style="width:' + fillWidth.toFixed(1) + '%; background:' + cat.color + ';"></div>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+        document.getElementById('categoryBarsContainer').innerHTML = barsHtml;
+
+        // Inner Balance Reminders (Gold 80/Silver 20 & TDG ~77/ZPF ~23)
+        let goldVal = 0, silverVal = 0, tdgVal = 0, zpfVal = 0, usdVal = 0;
+        state.holdings.forEach(function (h) {
+          const val = h.units * h.currentPrice;
+          const role = inferSubRole(h.code, h.name, h.category);
+          if (h.category === 'precious_metals') {
+            if (role === 'silver') silverVal += val;
+            else goldVal += val;
+          } else if (h.category === 'usd_cash') {
+            usdVal += val;
+            if (role === 'tdg') tdgVal += val;
+            else if (role === 'zpf') zpfVal += val;
+          }
+        });
+        const metalSum = goldVal + silverVal;
+        const gPct = metalSum > 0 ? Math.round((goldVal / metalSum) * 100) : 0;
+        const sPct = metalSum > 0 ? Math.round((silverVal / metalSum) * 100) : 0;
+        const tPct = usdVal > 0 ? Math.round((tdgVal / usdVal) * 100) : 0;
+        const zPct = usdVal > 0 ? Math.round((zpfVal / usdVal) * 100) : 0;
+
+        document.getElementById('innerBalanceStrip').innerHTML =
+          '<div class="mini-stat">' +
+            '<div class="c-muted" style="font-weight:700;">Altın / Gümüş İçi</div>' +
+            '<div class="mono c-amber" style="font-weight:800; margin-top:2px;">%' + gPct + ' / %' + sPct + ' <span class="c-muted" style="font-weight:500;">(Hedef 80/20)</span></div>' +
+          '</div>' +
+          '<div class="mini-stat">' +
+            '<div class="c-muted" style="font-weight:700;">Dolar Park İçi</div>' +
+            '<div class="mono c-cyan" style="font-weight:800; margin-top:2px;">TDG %' + tPct + ' / ZPF %' + zPct + ' <span class="c-muted" style="font-weight:500;">(77/23)</span></div>' +
+          '</div>';
+
+        // Filter Chips
+        const filterKeys = ['all'].concat(Object.keys(CATEGORIES));
+        document.getElementById('categoryFilterRow').innerHTML = filterKeys.map(function (k) {
+          const label = k === 'all' ? 'Tümü (' + state.holdings.length + ')' : CATEGORIES[k].short;
+          return '<button type="button" class="chip-btn ' + (state.activeFilter === k ? 'active' : '') + '" data-action="set-filter" data-filter="' + k + '">' + label + '</button>';
+        }).join('');
+
+        // Holdings Cards
+        const visible = state.activeFilter === 'all'
+          ? state.holdings
+          : state.holdings.filter(function (h) { return h.category === state.activeFilter; });
+
+        const listEl = document.getElementById('holdingsListContainer');
+        if (visible.length === 0) {
+          listEl.innerHTML = '<div class="glass-card" style="text-align:center; padding:22px 14px;">' +
+            '<div style="font-size:13.5px; font-weight:700; margin-bottom:5px;">Bu görünümde kayıtlı fon yok</div>' +
+            '<div class="c-muted" style="font-size:12px; margin-bottom:12px;">Yukarıdan "+ Yeni Fon Ekle" butonunu kullanabilir veya "Dağıtım &amp; Alım" sekmesinden kutucuklarla fon seçip ekleyebilirsin.</div>' +
+            '<button type="button" class="btn btn-primary btn-sm" data-action="open-add-modal">+ İlk Fonunu Ekle</button>' +
+          '</div>';
+          return;
+        }
+
+        listEl.innerHTML = visible.map(function (h) {
+          const cat = CATEGORIES[h.category] || CATEGORIES.usd_cash;
+          const totalVal = h.units * h.currentPrice;
+          const costVal = h.units * h.avgCost;
+          const profitTL = totalVal - costVal;
+          const profitPct = costVal > 0 ? (profitTL / costVal) * 100 : 0;
+          const wholeProfitUnits = profitTL > 0 ? Math.floor(profitTL / h.currentPrice) : 0;
+          const realizeAmount = wholeProfitUnits * h.currentPrice;
+          const missingFor1Unit = Math.max(0, h.currentPrice - Math.max(0, profitTL));
+          const sign = profitTL >= 0 ? '+' : '';
+
+          let realizeHtml = '';
+          if (wholeProfitUnits >= 1) {
+            realizeHtml =
+              '<div class="realize-box">' +
+                '<div style="font-size:11px; color:var(--emerald-bright); font-weight:700; margin-bottom:6px;">' +
+                  'Tam Adet Kâr Hazır: ' + wholeProfitUnits + ' adet kâr birikti. Realize edince kalan maliyet ' + fmtPrice(h.currentPrice) + ' olarak sıfırlanır.' +
+                '</div>' +
+                '<button type="button" class="btn btn-emerald" style="width:100%;" data-action="realize-profit" data-id="' + h.id + '">' +
+                  'Kârı Realize Et (' + wholeProfitUnits + ' Tam Adet = ' + fmtTRY(realizeAmount) + ')' +
+                '</button>' +
+              '</div>';
+          } else {
+            realizeHtml =
+              '<div class="realize-box waiting">' +
+                '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; font-size:11px; color:var(--text-secondary);">' +
+                  '<span>1 tam adet kâr için kalan:</span>' +
+                  '<strong class="mono c-cyan">' + fmtTRY(missingFor1Unit) + '</strong>' +
+                '</div>' +
+              '</div>';
+          }
+
+          return '<article class="holding-card">' +
+            '<div class="holding-top">' +
+              '<div style="min-width:0;">' +
+                '<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">' +
+                  '<span class="code-pill mono">' + h.code + '</span>' +
+                  '<span class="cat-tag" style="color:' + cat.color + ';">' + cat.short + '</span>' +
+                '</div>' +
+                '<div class="holding-name truncate">' + h.name + '</div>' +
+              '</div>' +
+              '<div style="display:flex; gap:5px; flex-shrink:0;">' +
+                '<button type="button" class="btn btn-secondary btn-xs" data-action="edit-holding" data-id="' + h.id + '">Düzenle</button>' +
+                '<button type="button" class="btn btn-danger btn-xs" data-action="delete-holding" data-id="' + h.id + '">Sil</button>' +
+              '</div>' +
+            '</div>' +
+
+            '<div class="holding-grid mono">' +
+              '<div class="hg-cell"><span>Toplam Değer</span><strong>' + fmtTRY(totalVal) + '</strong></div>' +
+              '<div class="hg-cell"><span>Adet / Maliyet</span><strong>' + fmtUnits(h.units) + ' / ' + fmtPrice(h.avgCost) + '</strong></div>' +
+              '<div class="hg-cell"><span>Açık Kâr/Zarar</span><strong class="' + (profitTL >= 0 ? 'c-emerald' : 'c-rose') + '">' + sign + fmtTRY(profitTL) + ' (' + sign + '%' + profitPct.toFixed(1).replace('.', ',') + ')</strong></div>' +
+            '</div>' +
+
+            '<div class="quick-price-bar">' +
+              '<span style="font-size:11px; font-weight:600; color:var(--text-secondary);">Güncel TEFAS Fiyatı (₺)</span>' +
+              '<input type="number" inputmode="decimal" step="0.000001" min="0.000001" class="inline-price-input" data-inline-price-id="' + h.id + '" value="' + h.currentPrice + '" />' +
+            '</div>' +
+
+            realizeHtml +
+          '</article>';
+        }).join('');
+      }
+
+      /* Build Combined Catalog + User Custom Holdings */
+      function getCatalogItems() {
+        const map = {};
+        TEFAS_CATALOG.forEach(function (item) {
+          map[item.code] = {
+            code: item.code,
+            name: item.name,
+            category: item.category,
+            subRole: item.subRole,
+            targetWeight: item.targetWeight,
+            inPortfolio: false,
+            price: Number(state.presetPrices[item.code]) || 0
+          };
+        });
+
+        state.holdings.forEach(function (h) {
+          const existing = map[h.code];
+          map[h.code] = {
+            code: h.code,
+            name: h.name || (existing ? existing.name : h.code),
+            category: h.category,
+            subRole: inferSubRole(h.code, h.name, h.category),
+            targetWeight: existing ? existing.targetWeight : 0,
+            inPortfolio: true,
+            price: h.currentPrice
+          };
+        });
+
+        return Object.keys(map).map(function (k) { return map[k]; });
+      }
+
+      function renderSplitTab() {
+        document.getElementById('srcPocketBtn').classList.toggle('active', state.buySource === 'pocket');
+        document.getElementById('srcVaultBtn').classList.toggle('active', state.buySource === 'vault');
+        document.getElementById('modePropBtn').classList.toggle('active', state.splitMode === 'proportional');
+        document.getElementById('modeParkBtn').classList.toggle('active', state.splitMode === 'cash_park');
+
+        const profile = RISK_PROFILES[state.riskProfile] || RISK_PROFILES.balanced;
+        const catalog = getCatalogItems();
+        const validCodes = new Set(catalog.map(function (c) { return c.code; }));
+        state.selectedCodes = state.selectedCodes.filter(function (c) { return validCodes.has(c); });
+
+        const groupsHtml = Object.keys(CATEGORIES).map(function (catKey) {
+          const cat = CATEGORIES[catKey];
+          const weight = profile.weights[catKey] || 0;
+          const items = catalog.filter(function (i) { return i.category === catKey; });
+          if (items.length === 0) return '';
+
+          return '<div class="cat-group-box">' +
+            '<div class="cat-group-head">' +
+              '<span style="display:inline-flex; align-items:center; gap:6px; color:' + cat.color + ';">' +
+                '<span class="dot" style="background:' + cat.color + ';"></span>' +
+                '<span>' + cat.label + '</span>' +
+              '</span>' +
+              '<span class="mono c-muted">Hedef %' + weight + '</span>' +
+            '</div>' +
+            '<div class="preset-grid">' +
+              items.map(function (item) {
+                const checked = state.selectedCodes.includes(item.code);
+                const rightBadge = item.inPortfolio
+              ? '<span class="mono c-cyan" style="font-size:11px; font-weight:800;">%' + item.targetWeight.toFixed(1).replace('.', ',') + ' • ' + fmtPrice(item.price) + '</span>'
+              : '<span class="mono c-muted" style="font-size:10.5px; font-weight:700;">%' + item.targetWeight.toFixed(1).replace('.', ',') + ' pay</span>';
+
+                const priceInputHtml = (checked && !item.inPortfolio)
+                  ? '<div class="preset-price-row">' +
+                      '<label for="catPrice_' + item.code + '" style="font-size:11px; font-weight:700; color:var(--cyan);">Birim Fiyat (₺)</label>' +
+                      '<input id="catPrice_' + item.code + '" type="number" inputmode="decimal" step="0.000001" min="0.000001" class="preset-price-input" data-catalog-price-code="' + item.code + '" value="' + (item.price > 0 ? item.price : '') + '" placeholder="Örn: 9.82" />' +
+                    '</div>'
+                  : '';
+
+                return '<div class="preset-item ' + (checked ? 'checked' : '') + '">' +
+                  '<button type="button" class="preset-toggle-btn" data-action="toggle-code" data-code="' + item.code + '">' +
+                    '<span style="display:flex; align-items:center; gap:8px; min-width:0;">' +
+                      '<span class="tick-box">' + (checked ? '✓' : '') + '</span>' +
+                      '<span class="mono" style="font-size:12.5px; font-weight:800; flex-shrink:0;">' + item.code + '</span>' +
+                      '<span class="truncate" style="font-size:11px; color:var(--text-secondary);">' + item.name + '</span>' +
+                    '</span>' +
+                    '<span style="flex-shrink:0;">' + rightBadge + '</span>' +
+                  '</button>' +
+                  priceInputHtml +
+                '</div>';
+              }).join('') +
+            '</div>' +
+          '</div>';
+        }).join('');
+
+        document.getElementById('catalogChecklistContainer').innerHTML = groupsHtml;
+        renderSplitCalculation(catalog);
+      }
+
+      function renderSplitCalculation(catalog) {
+        const resEl = document.getElementById('splitResultContainer');
+        const amount = parseFloat(document.getElementById('buyAmountInput').value) || 0;
+        const selectedItems = catalog.filter(function (item) { return state.selectedCodes.includes(item.code); });
+        const profile = RISK_PROFILES[state.riskProfile] || RISK_PROFILES.balanced;
+
+        if (amount <= 0 || selectedItems.length === 0) {
+          state.latestPlan = null;
+          resEl.innerHTML = '<div style="padding:12px; border-radius:12px; background:var(--bg-well); border:1px dashed var(--border-glass); font-size:11.5px; color:var(--text-secondary); text-align:center;">Yukarıya alım tutarını yazıp en az 1 fon kutucuğunu işaretlediğinde 2027 ağırlıklarına göre tam adet dağılımı görünür.</div>';
+          return;
+        }
+
+        const balancedWeights = RISK_PROFILES.balanced.weights;
+        const scaledItems = selectedItems.map(function (item) {
+          const catTarget = profile.weights[item.category] || 0;
+          const catBase = balancedWeights[item.category] || 1;
+          const scale = catBase > 0 ? (catTarget / catBase) : 1;
+          const rawW = item.targetWeight > 0 ? item.targetWeight : (catBase / Math.max(1, selectedItems.filter(function (x) { return x.category === item.category; }).length));
+          return {
+            item: item,
+            weight: rawW * scale
+          };
+        });
+
+        const totalSelectedWeight = scaledItems.reduce(function (s, x) { return s + x.weight; }, 0);
+
+        let parkedCashTL = 0;
+        let distributableTL = amount;
+
+        if (state.splitMode === 'cash_park' && totalSelectedWeight < 100 && totalSelectedWeight > 0) {
+          distributableTL = amount * (totalSelectedWeight / 100);
+          parkedCashTL = amount - distributableTL;
+        }
+
+        const planRows = scaledItems.map(function (entry) {
+          const item = entry.item;
+          const shareRatio = totalSelectedWeight > 0 ? (entry.weight / totalSelectedWeight) : (1 / scaledItems.length);
+          const allocatedTL = distributableTL * shareRatio;
+          const effectivePct = (allocatedTL / amount) * 100;
+          const validPrice = item.price > 0;
+          const wholeLots = validPrice ? Math.floor(allocatedTL / item.price) : 0;
+          const spentTL = validPrice ? wholeLots * item.price : 0;
+
+          return {
+            item: item,
+            effectivePct: effectivePct,
+            allocatedTL: allocatedTL,
+            wholeLots: wholeLots,
+            spentTL: spentTL,
+            validPrice: validPrice
+          };
+        });
+
+        const totalSpentTL = planRows.reduce(function (s, r) { return s + r.spentTL; }, 0);
+        const leftoverTL = Math.max(0, amount - totalSpentTL - parkedCashTL);
+        const missingPriceCount = planRows.filter(function (r) { return !r.validPrice; }).length;
+        const totalBuyableLots = planRows.reduce(function (s, r) { return s + r.wholeLots; }, 0);
+
+        state.latestPlan = {
+          rows: planRows,
+          totalSpentTL: totalSpentTL,
+          parkedCashTL: parkedCashTL,
+          leftoverTL: leftoverTL
+        };
+
+        const rowsHtml = planRows.map(function (r) {
+          const cat = CATEGORIES[r.item.category];
+          const statusText = !r.validPrice
+            ? '<span class="c-amber">Yukarıdan birim fiyat gir</span>'
+            : (r.wholeLots >= 1
+                ? '<strong class="c-emerald">' + r.wholeLots + ' Tam Adet</strong> = ' + fmtTRY(r.spentTL)
+                : '<span class="c-muted">Bütçe (' + fmtTRY(r.allocatedTL) + ') 1 tam adede yetmiyor</span>');
+
+          return '<div class="plan-item">' +
+            '<div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:3px;">' +
+              '<span style="font-weight:800; font-size:12.5px;">' +
+                '<span class="mono" style="color:' + cat.color + ';">' + r.item.code + '</span> ' +
+                '<span class="c-muted" style="font-weight:600; font-size:11px;">(%' + r.effectivePct.toFixed(1).replace('.', ',') + ' pay • ' + fmtTRY(r.allocatedTL) + ')</span>' +
+              '</span>' +
+              '<span class="mono" style="font-size:11px;">' + (r.validPrice ? fmtPrice(r.item.price) : 'Fiyat ?') + '</span>' +
+            '</div>' +
+            '<div class="mono" style="font-size:12px;">' + statusText + '</div>' +
+          '</div>';
+        }).join('');
+
+        const parkNotice = parkedCashTL > 0.01
+          ? '<div class="plan-item" style="border-color:rgba(56,189,248,0.35);">' +
+              '<div style="font-size:11.5px; color:var(--cyan); font-weight:700;">Eksik Fon Ağırlığı (Dolar/TDG Parkta Tutulacak): <span class="mono">' + fmtTRY(parkedCashTL) + '</span></div>' +
+            '</div>'
+          : '';
+
+        const btnDisabled = (missingPriceCount > 0 || totalBuyableLots < 1) ? 'disabled style="width:100%; opacity:0.55;"' : 'style="width:100%;"';
+
+        resEl.innerHTML =
+          '<div style="margin-top:6px;">' +
+            rowsHtml +
+            parkNotice +
+            '<div class="metric-well mono" style="margin-bottom:10px; font-size:11.5px;">' +
+              '<div style="display:flex; justify-content:space-between;"><span>Net Alım Tutarı:</span><strong class="c-emerald">' + fmtTRY(totalSpentTL) + '</strong></div>' +
+              '<div style="display:flex; justify-content:space-between; margin-top:3px;"><span>Tam Adet Küsürat Artığı:</span><strong>' + fmtTRY(leftoverTL) + '</strong></div>' +
+            '</div>' +
+            '<button type="button" class="btn btn-emerald" ' + btnDisabled + ' data-action="commit-split-buy">Seçili Alımları Portföye İşle</button>' +
+          '</div>';
+      }
+
+      function renderVaultTab() {
+        document.getElementById('vaultBalanceText').textContent = fmtTRY(state.realizedCash);
+
+        const logsEl = document.getElementById('vaultLogsContainer');
+        if (state.vaultLogs.length === 0) {
+          logsEl.innerHTML = '<div style="padding:11px; border-radius:11px; background:var(--bg-well); border:1px dashed var(--border-glass); font-size:11.5px; color:var(--text-secondary); text-align:center;">Henüz kasa hareketi yok. Portföyünde tam adet kâr biriktikçe realize edebilirsin.</div>';
+        } else {
+          logsEl.innerHTML = state.vaultLogs.slice().reverse().slice(0, 15).map(function (log) {
+            const amt = Number(log.amountTL) || 0;
+            return '<div class="plan-item" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">' +
+              '<div style="min-width:0;">' +
+                '<div style="font-size:12px; font-weight:700;" class="truncate">' + log.title + '</div>' +
+                '<div class="c-muted" style="font-size:10.5px;">' + log.date + '</div>' +
+              '</div>' +
+              '<div class="mono" style="font-size:12px; font-weight:800; color:' + (amt >= 0 ? 'var(--emerald-bright)' : 'var(--cyan)') + '; flex-shrink:0;">' +
+                (amt >= 0 ? '+' : '') + fmtTRY(amt) +
+              '</div>' +
+            '</div>';
+          }).join('');
+        }
+
+        document.getElementById('kapChecklistContainer').innerHTML = KAP_QUESTIONS.map(function (q) {
+          const checked = Boolean(state.kapChecks[q.id]);
+          return '<button type="button" class="kap-item ' + (checked ? 'checked' : '') + '" data-action="toggle-kap" data-kap="' + q.id + '">' +
+            '<span class="tick-box" style="margin-top:1px;">' + (checked ? '✓' : '') + '</span>' +
+            '<span>' +
+              '<strong style="display:block; font-size:12px; margin-bottom:2px;">' + q.title + '</strong>' +
+              '<span class="c-muted" style="font-size:11px;">' + q.desc + '</span>' +
+            '</span>' +
+          '</button>';
+        }).join('');
+      }
+
+      function renderAll() {
+        renderHeaderAndHero();
+        renderPortfolioTab();
+        renderSplitTab();
+        renderVaultTab();
+      }
+
+      /* Modals & Navigation */
+      function switchTab(tabName) {
+        document.querySelectorAll('.tab-view').forEach(function (el) {
+          el.classList.toggle('active', el.id === 'tab-' + tabName);
+        });
+        document.querySelectorAll('.nav-btn').forEach(function (btn) {
+          btn.classList.toggle('active', btn.dataset.tab === tabName);
+        });
+      }
+
+      function openHoldingModal(holding) {
+        const titleEl = document.getElementById('holdingModalTitle');
+        if (holding) {
+          titleEl.textContent = holding.code + ' Düzenle';
+          document.getElementById('editHoldingId').value = holding.id;
+          document.getElementById('fCategory').value = holding.category;
+          document.getElementById('fCode').value = holding.code;
+          document.getElementById('fName').value = holding.name;
+          document.getElementById('fUnits').value = holding.units;
+          document.getElementById('fAvgCost').value = holding.avgCost;
+          document.getElementById('fCurPrice').value = holding.currentPrice;
+        } else {
+          titleEl.textContent = 'Yeni Fon Ekle';
+          document.getElementById('holdingForm').reset();
+          document.getElementById('editHoldingId').value = '';
+        }
+        document.getElementById('holdingModal').classList.add('open');
+      }
+
+      function openVaultModal() {
+        document.getElementById('vaultManualInput').value = state.realizedCash.toFixed(2);
+        document.getElementById('vaultModal').classList.add('open');
+      }
+
+      function closeModals() {
+        document.querySelectorAll('.modal-backdrop').forEach(function (m) {
+          m.classList.remove('open');
+        });
+      }
+
+      function nowDateStr() {
+        return new Date().toLocaleDateString('tr-TR', { day: '2-digit', month: '2-digit', year: 'numeric' });
+      }
+
+      /* Global Delegated Event Listeners */
+      document.addEventListener('click', function (e) {
+        try {
+          if (e.target.classList && e.target.classList.contains('modal-backdrop')) {
+            closeModals();
+            return;
+          }
+
+          const btn = e.target.closest('[data-action]');
+          if (!btn) return;
+          const action = btn.dataset.action;
+
+          if (action === 'switch-tab') {
+            switchTab(btn.dataset.tab);
+            return;
+          }
+          if (action === 'set-profile') {
+            state.riskProfile = btn.dataset.profile;
+            saveState();
+            renderAll();
+            return;
+          }
+          if (action === 'reset-all') {
+            resetAll(true);
+            return;
+          }
+          if (action === 'load-sample') {
+            loadSample(true);
+            return;
+          }
+          if (action === 'set-filter') {
+            state.activeFilter = btn.dataset.filter;
+            renderPortfolioTab();
+            return;
+          }
+          if (action === 'open-add-modal') {
+            openHoldingModal(null);
+            return;
+          }
+          if (action === 'edit-holding') {
+            const h = state.holdings.find(function (x) { return x.id === btn.dataset.id; });
+            if (h) openHoldingModal(h);
+            return;
+          }
+          if (action === 'delete-holding') {
+            const h = state.holdings.find(function (x) { return x.id === btn.dataset.id; });
+            if (!h) return;
+            const remainingCost = h.units * h.avgCost;
+            state.holdings = state.holdings.filter(function (x) { return x.id !== h.id; });
+            state.principal = Number(Math.max(0, state.principal - remainingCost).toFixed(2));
+            sanitizeState();
+            saveState();
+            renderAll();
+            showToast(h.code + ' portföyden silindi.');
+            return;
+          }
+          if (action === 'realize-profit') {
+            const h = state.holdings.find(function (x) { return x.id === btn.dataset.id; });
+            if (!h) return;
+            const profitTL = (h.currentPrice - h.avgCost) * h.units;
+            const wholeUnits = profitTL > 0 ? Math.floor(profitTL / h.currentPrice) : 0;
+            if (wholeUnits < 1 || wholeUnits >= h.units) {
+              showToast('Realize edilecek tam adet bulunmuyor.', true);
+              return;
+            }
+            const realizedTL = wholeUnits * h.currentPrice;
+            h.units = Number((h.units - wholeUnits).toFixed(6));
+            // Reset cost basis to currentPrice so realized profit never double-triggers
+            h.avgCost = h.currentPrice;
+            state.realizedCash = Number((state.realizedCash + realizedTL).toFixed(2));
+            state.vaultLogs.push({
+              title: h.code + ' Kâr Realizasyonu (' + wholeUnits + ' adet)',
+              amountTL: realizedTL,
+              date: nowDateStr()
+            });
+            saveState();
+            renderAll();
+            showToast(wholeUnits + ' adet ' + h.code + ' kârı (' + fmtTRY(realizedTL) + ') kasaya aktarıldı!');
+            return;
+          }
+          if (action === 'set-buy-amount') {
+            const inp = document.getElementById('buyAmountInput');
+            inp.value = btn.dataset.val;
+            renderSplitCalculation(getCatalogItems());
+            return;
+          }
+          if (action === 'use-vault-amount') {
+            if (state.realizedCash <= 0) {
+              showToast('Kasada kullanılabilir bakiye yok.', true);
+              return;
+            }
+            document.getElementById('buyAmountInput').value = state.realizedCash.toFixed(2);
+            state.buySource = 'vault';
+            renderSplitTab();
+            return;
+          }
+          if (action === 'set-source') {
+            state.buySource = btn.dataset.src;
+            renderSplitTab();
+            return;
+          }
+          if (action === 'set-split-mode') {
+            state.splitMode = btn.dataset.mode;
+            renderSplitTab();
+            return;
+          }
+          if (action === 'toggle-code') {
+            const code = btn.dataset.code;
+            if (state.selectedCodes.includes(code)) {
+              state.selectedCodes = state.selectedCodes.filter(function (c) { return c !== code; });
+            } else {
+              state.selectedCodes.push(code);
+            }
+            renderSplitTab();
+            return;
+          }
+          if (action === 'clear-selected-codes') {
+            state.selectedCodes = [];
+            renderSplitTab();
+            return;
+          }
+          if (action === 'commit-split-buy') {
+            if (!state.latestPlan || state.latestPlan.totalSpentTL <= 0) {
+              showToast('İşlenecek geçerli alım planı yok.', true);
+              return;
+            }
+            if (state.buySource === 'vault' && state.latestPlan.totalSpentTL > state.realizedCash + 0.01) {
+              showToast('Kasadaki tutar bu alım için yetersiz.', true);
+              return;
+            }
+
+            let processedCount = 0;
+            state.latestPlan.rows.forEach(function (r) {
+              if (r.wholeLots < 1 || !r.validPrice) return;
+              const existing = state.holdings.find(function (h) { return h.code === r.item.code; });
+              if (existing) {
+                const newUnits = existing.units + r.wholeLots;
+                const newAvg = ((existing.units * existing.avgCost) + r.spentTL) / newUnits;
+                existing.units = Number(newUnits.toFixed(6));
+                existing.avgCost = Number(newAvg.toFixed(6));
+                existing.currentPrice = r.item.price;
+              } else {
+                state.holdings.push({
+                  id: 'h_' + Date.now() + '_' + processedCount,
+                  code: r.item.code,
+                  name: r.item.name,
+                  category: r.item.category,
+                  units: r.wholeLots,
+                  avgCost: r.item.price,
+                  currentPrice: r.item.price
+                });
+              }
+              processedCount++;
+            });
+
+            if (processedCount === 0) {
+              showToast('En az 1 tam adet alınacak fon bulunamadı.', true);
+              return;
+            }
+
+            if (state.buySource === 'vault') {
+              state.realizedCash = Number(Math.max(0, state.realizedCash - state.latestPlan.totalSpentTL).toFixed(2));
+              state.vaultLogs.push({
+                title: 'Kasa Kârından Haftalık Alım (' + processedCount + ' fon)',
+                amountTL: -state.latestPlan.totalSpentTL,
+                date: nowDateStr()
+              });
+            } else {
+              state.principal = Number((state.principal + state.latestPlan.totalSpentTL).toFixed(2));
+            }
+
+            document.getElementById('buyAmountInput').value = '';
+            saveState();
+            renderAll();
+            switchTab('portfolio');
+            showToast(processedCount + ' fon portföye işlendi (' + fmtTRY(state.latestPlan.totalSpentTL) + ').');
+            return;
+          }
+          if (action === 'open-vault-modal') {
+            openVaultModal();
+            return;
+          }
+          if (action === 'reset-vault-only') {
+            state.realizedCash = 0;
+            state.vaultLogs = [];
+            sanitizeState();
+            saveState();
+            renderAll();
+            showToast('Kasa sıfırlandı.');
+            return;
+          }
+          if (action === 'toggle-kap') {
+            const kId = btn.dataset.kap;
+            state.kapChecks[kId] = !state.kapChecks[kId];
+            saveState();
+            renderVaultTab();
+            return;
+          }
+          if (action === 'export-json') {
+            const jsonStr = JSON.stringify({
+              holdings: state.holdings,
+              principal: state.principal,
+              realizedCash: state.realizedCash,
+              riskProfile: state.riskProfile,
+              splitMode: state.splitMode,
+              presetPrices: state.presetPrices,
+              vaultLogs: state.vaultLogs,
+              kapChecks: state.kapChecks
+            }, null, 2);
+            const blob = new Blob([jsonStr], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'tefas_2027_yedek.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+            showToast('JSON yedek indirildi.');
+            return;
+          }
+          if (action === 'copy-json') {
+            const jsonStr = JSON.stringify({
+              holdings: state.holdings,
+              principal: state.principal,
+              realizedCash: state.realizedCash,
+              riskProfile: state.riskProfile,
+              vaultLogs: state.vaultLogs
+            }, null, 2);
+            const ta = document.createElement('textarea');
+            ta.value = jsonStr;
+            ta.style.position = 'fixed';
+            ta.style.opacity = '0';
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+            showToast('Portföy verisi panoya kopyalandı.');
+            return;
+          }
+          if (action === 'close-modals') {
+            closeModals();
+            return;
+          }
+        } catch (err) {
+          showToast('İşlem sırasında bir hata oluştu.', true);
+        }
+      });
+
+      document.addEventListener('input', function (e) {
+        try {
+          if (e.target.id === 'buyAmountInput') {
+            renderSplitCalculation(getCatalogItems());
+            return;
+          }
+          if (e.target.dataset && e.target.dataset.catalogPriceCode) {
+            const code = e.target.dataset.catalogPriceCode;
+            const val = parseFloat(e.target.value);
+            state.presetPrices[code] = (!isNaN(val) && val > 0) ? val : 0;
+            saveState();
+            renderSplitCalculation(getCatalogItems());
+            return;
+          }
+        } catch (err) {}
+      });
+
+      document.addEventListener('change', function (e) {
+        try {
+          if (e.target.dataset && e.target.dataset.inlinePriceId) {
+            const id = e.target.dataset.inlinePriceId;
+            const val = parseFloat(e.target.value);
+            const h = state.holdings.find(function (x) { return x.id === id; });
+            if (h && !isNaN(val) && val > 0) {
+              h.currentPrice = val;
+              saveState();
+              renderAll();
+              showToast(h.code + ' fiyatı güncellendi.');
+            } else if (h) {
+              e.target.value = h.currentPrice;
+            }
+            return;
+          }
+
+          if (e.target.id === 'importJsonInput') {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function (ev) {
+              try {
+                const parsed = JSON.parse(ev.target.result);
+                const list = Array.isArray(parsed.holdings) ? parsed.holdings : (Array.isArray(parsed.funds) ? parsed.funds : null);
+                if (!list) {
+                  showToast('Geçersiz yedek dosyası.', true);
+                  return;
+                }
+                state.holdings = list;
+                state.principal = typeof parsed.principal === 'number' ? parsed.principal : getHoldingsCost();
+                state.realizedCash = typeof parsed.realizedCash === 'number' ? parsed.realizedCash : 0;
+                state.riskProfile = parsed.riskProfile || 'balanced';
+                state.presetPrices = parsed.presetPrices || {};
+                state.vaultLogs = Array.isArray(parsed.vaultLogs) ? parsed.vaultLogs : [];
+                state.kapChecks = parsed.kapChecks || {};
+                sanitizeState();
+                saveState();
+                renderAll();
+                showToast('JSON yedeği başarıyla yüklendi.');
+              } catch (err) {
+                showToast('Dosya okunamadı.', true);
+              }
+            };
+            reader.readAsText(file);
+            e.target.value = '';
+          }
+        } catch (err) {}
+      });
+
+      document.getElementById('holdingForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        try {
+          const editId = document.getElementById('editHoldingId').value;
+          const category = document.getElementById('fCategory').value;
+          const code = document.getElementById('fCode').value.trim().toUpperCase();
+          const nameInput = document.getElementById('fName').value.trim();
+          const units = parseFloat(document.getElementById('fUnits').value);
+          const avgCost = parseFloat(document.getElementById('fAvgCost').value);
+          const currentPrice = parseFloat(document.getElementById('fCurPrice').value);
+
+          if (!code || isNaN(units) || units <= 0 || isNaN(avgCost) || avgCost <= 0 || isNaN(currentPrice) || currentPrice <= 0) {
+            showToast('Lütfen geçerli kod, adet, maliyet ve fiyat girin.', true);
+            return;
+          }
+
+          const catalogMatch = TEFAS_CATALOG.find(function (c) { return c.code === code; });
+          const finalName = nameInput || (catalogMatch ? catalogMatch.name : code);
+
+          if (editId) {
+            const idx = state.holdings.findIndex(function (h) { return h.id === editId; });
+            if (idx !== -1) {
+              const oldCost = state.holdings[idx].units * state.holdings[idx].avgCost;
+              const newCost = units * avgCost;
+              state.holdings[idx] = {
+                id: editId,
+                code: code,
+                name: finalName,
+                category: category,
+                units: units,
+                avgCost: avgCost,
+                currentPrice: currentPrice
+              };
+              state.principal = Number(Math.max(0, state.principal + (newCost - oldCost)).toFixed(2));
+              showToast(code + ' güncellendi.');
+            }
+          } else {
+            const existing = state.holdings.find(function (h) { return h.code === code; });
+            const addedCost = units * avgCost;
+            if (existing) {
+              const totalUnits = existing.units + units;
+              const weightedAvg = ((existing.units * existing.avgCost) + addedCost) / totalUnits;
+              existing.units = Number(totalUnits.toFixed(6));
+              existing.avgCost = Number(weightedAvg.toFixed(6));
+              existing.currentPrice = currentPrice;
+              existing.category = category;
+              if (nameInput) existing.name = nameInput;
+            } else {
+              state.holdings.push({
+                id: 'h_' + Date.now(),
+                code: code,
+                name: finalName,
+                category: category,
+                units: units,
+                avgCost: avgCost,
+                currentPrice: currentPrice
+              });
+            }
+            state.principal = Number((state.principal + addedCost).toFixed(2));
+            showToast(code + ' portföye eklendi.');
+          }
+
+          sanitizeState();
+          saveState();
+          renderAll();
+          closeModals();
+        } catch (err) {
+          showToast('Fon kaydedilirken hata oluştu.', true);
+        }
+      });
+
+      document.getElementById('vaultForm').addEventListener('submit', function (e) {
+        e.preventDefault();
+        try {
+          const val = parseFloat(document.getElementById('vaultManualInput').value);
+          if (isNaN(val) || val < 0) {
+            showToast('Geçerli bir tutar girin.', true);
+            return;
+          }
+          state.realizedCash = Number(val.toFixed(2));
+          state.vaultLogs.push({
+            title: 'Manuel Kasa Güncellemesi',
+            amountTL: 0,
+            date: nowDateStr()
+          });
+          sanitizeState();
+          saveState();
+          renderAll();
+          closeModals();
+          showToast('Kasa bakiyesi güncellendi.');
+        } catch (err) {}
+      });
+
+      /* Initialize */
+      try {
+        loadState();
+        renderAll();
+      } catch (err) {
+        resetAll(false);
+      }
+    })();
+  </script>
+</body>
+</html>
