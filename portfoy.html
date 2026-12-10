@@ -1,0 +1,2383 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TEFAS 2027 · AETHER PRIVATE WEALTH</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-obsidian: #05070B;
+      --bg-card: rgba(11, 15, 23, 0.86);
+      --bg-card-solid: #0D121D;
+      --border-platinum: rgba(226, 232, 240, 0.09);
+      --border-platinum-strong: rgba(226, 232, 240, 0.18);
+      --text-platinum: #E2E8F0;
+      --text-muted: #94A3B8;
+      --accent-cyan: #38BDF8;
+      --accent-emerald: #10B981;
+      --accent-ruby: #F43F5E;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-obsidian);
+      color: var(--text-platinum);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    .font-mono-num {
+      font-family: 'JetBrains Mono', monospace;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Non-blocking ambient layers (pointer-events: none; z-index: 0) */
+    .ambient-layer {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      overflow: hidden;
+    }
+
+    .ambient-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(226, 232, 240, 0.025) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(226, 232, 240, 0.025) 1px, transparent 1px);
+      background-size: 40px 40px;
+      mask-image: radial-gradient(ellipse at top, rgba(0,0,0,0.85) 10%, transparent 75%);
+      -webkit-mask-image: radial-gradient(ellipse at top, rgba(0,0,0,0.85) 10%, transparent 75%);
+    }
+
+    .ambient-aurora-1 {
+      position: absolute;
+      top: -120px;
+      left: -80px;
+      width: 380px;
+      height: 380px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(56, 189, 248, 0.13) 0%, transparent 70%);
+      filter: blur(40px);
+    }
+
+    .ambient-aurora-2 {
+      position: absolute;
+      top: 180px;
+      right: -110px;
+      width: 340px;
+      height: 340px;
+      border-radius: 9999px;
+      background: radial-gradient(circle, rgba(16, 185, 129, 0.10) 0%, transparent 70%);
+      filter: blur(45px);
+    }
+
+    /* Smoked Glass Card */
+    .obsidian-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-platinum);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      box-shadow: 0 18px 40px -16px rgba(0, 0, 0, 0.78), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+      border-radius: 20px;
+    }
+
+    /* Interactive 3D Tilt Hero Card */
+    .hero-card {
+      background: linear-gradient(145deg, rgba(16, 22, 34, 0.94) 0%, rgba(9, 13, 21, 0.96) 100%);
+      border: 1px solid rgba(226, 232, 240, 0.14);
+      box-shadow: 0 24px 48px -18px rgba(0, 0, 0, 0.85), inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      border-radius: 24px;
+      transition: transform 0.18s ease-out;
+      transform-style: preserve-3d;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-sheen {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background: radial-gradient(circle at var(--mx, 50%) var(--my, 20%), rgba(56, 189, 248, 0.12), transparent 60%);
+    }
+
+    /* Horizontal scroll no scrollbar */
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* View transition animation */
+    @keyframes viewEnter {
+      from {
+        opacity: 0;
+        transform: translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .view-animate {
+      animation: viewEnter 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Floating Bottom Dock */
+    .bottom-dock {
+      position: fixed;
+      bottom: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 24px);
+      max-width: 460px;
+      z-index: 40;
+      background: rgba(10, 14, 22, 0.92);
+      border: 1px solid rgba(226, 232, 240, 0.13);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border-radius: 22px;
+      padding: 6px;
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.88), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    }
+
+    .dock-pill {
+      position: absolute;
+      top: 6px;
+      bottom: 6px;
+      left: 6px;
+      width: calc(25% - 3px);
+      border-radius: 16px;
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.16) 0%, rgba(56, 189, 248, 0.06) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.28);
+      transition: transform 0.28s cubic-bezier(0.34, 1.36, 0.64, 1);
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    /* Modals & Bottom Sheets: strictly non-blocking when closed */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 4, 9, 0.82);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      display: none;
+      pointer-events: none;
+      z-index: 100;
+      align-items: flex-end;
+      justify-content: center;
+      padding: 12px;
+    }
+
+    .modal-backdrop.is-open {
+      display: flex;
+      pointer-events: auto;
+    }
+
+    @media (min-width: 640px) {
+      .modal-backdrop.is-open {
+        align-items: center;
+      }
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 460px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: #0B101B;
+      border: 1px solid rgba(226, 232, 240, 0.16);
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 28px 60px rgba(0, 0, 0, 0.92);
+      animation: viewEnter 0.22s ease-out;
+    }
+
+    /* Inputs */
+    .dark-input {
+      background: rgba(5, 7, 11, 0.85);
+      border: 1px solid rgba(226, 232, 240, 0.12);
+      color: #F8FAFC;
+      border-radius: 13px;
+      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .dark-input:focus {
+      outline: none;
+      border-color: rgba(56, 189, 248, 0.55);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.12);
+    }
+
+    /* Toast */
+    .toast-banner {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translate(-50%, -140%);
+      z-index: 120;
+      pointer-events: none;
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+      opacity: 0;
+      max-width: calc(100% - 28px);
+    }
+
+    .toast-banner.show {
+      transform: translate(-50%, 0);
+      opacity: 1;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-sky-500/30 selection:text-sky-100">
+
+  <!-- Ambient Background Layers (Strictly pointer-events: none; z-index: 0) -->
+  <div class="ambient-layer" aria-hidden="true">
+    <div class="ambient-grid"></div>
+    <div class="ambient-aurora-1"></div>
+    <div class="ambient-aurora-2"></div>
+  </div>
+
+  <!-- Toast Feedback Banner -->
+  <div id="toastBanner" class="toast-banner" role="status" aria-live="polite">
+    <div class="flex items-center gap-2.5 px-4 py-2.5 rounded-2xl bg-[#0D1523]/95 border border-emerald-500/35 shadow-2xl backdrop-blur-xl">
+      <span id="toastDot" class="w-2 h-2 rounded-full bg-emerald-400 shrink-0"></span>
+      <span id="toastText" class="text-xs font-medium text-slate-100"></span>
+    </div>
+  </div>
+
+  <!-- Main App Shell -->
+  <div class="relative z-10 max-w-[480px] mx-auto px-4 pt-4 pb-28">
+    <!-- Top Institutional Header -->
+    <header class="flex items-center justify-between mb-4">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-sky-400/20 to-emerald-400/15 border border-slate-200/15 flex items-center justify-center shadow-inner">
+          <svg class="w-4 h-4 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3L20 7.5V16.5L12 21L4 16.5V7.5L12 3Z" />
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 12L20 7.5M12 12V21M12 12L4 7.5" />
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-1.5">
+            <h1 class="text-[13px] font-bold tracking-wider text-slate-100 uppercase">TEFAS 2027</h1>
+            <span class="px-1.5 py-0.5 text-[9px] font-semibold tracking-widest uppercase rounded bg-sky-500/10 text-sky-300 border border-sky-400/20">AETHER</span>
+          </div>
+          <p class="text-[11px] text-slate-400">Private Wealth &amp; Rebalance</p>
+        </div>
+      </div>
+
+      <button type="button" data-action="open-backup-modal" class="px-3 py-2 rounded-xl bg-slate-900/80 hover:bg-slate-800/90 active:scale-95 border border-slate-200/10 text-[11px] font-medium text-slate-300 flex items-center gap-1.5 transition">
+        <svg class="w-3.5 h-3.5 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v2a2 2 0 002 2h12a2 2 0 002-2v-2M7 10l5 5 5-5M12 15V3" />
+        </svg>
+        <span>Yedek</span>
+      </button>
+    </header>
+
+    <!-- TAB 1: PORTFÖY -->
+    <main id="view-portfolio" class="view-animate space-y-3.5">
+      <!-- Strategy Profile Selector -->
+      <div id="portfolioStrategySelector" class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-[#0A0E17]/90 border border-slate-200/10"></div>
+
+      <!-- 3D Tilt Hero Wealth Card -->
+      <section id="heroCard" class="hero-card p-5">
+        <div class="hero-sheen"></div>
+        <div class="relative z-10">
+          <div class="flex items-center justify-between mb-1.5">
+            <span class="text-[11px] font-medium uppercase tracking-wider text-slate-400">Toplam Portföy Değeri</span>
+            <button type="button" data-action="open-pool-modal" class="px-2.5 py-1 rounded-full bg-emerald-500/10 hover:bg-emerald-500/20 active:scale-95 border border-emerald-400/25 flex items-center gap-1.5 transition">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+              <span class="text-[10px] font-semibold text-emerald-300">Kasa: <span id="heroPoolVal" class="font-mono-num">₺0,00</span></span>
+            </button>
+          </div>
+
+          <div id="heroTotalVal" class="text-[30px] font-extrabold tracking-tight text-slate-50 font-mono-num leading-tight mb-3">
+            ₺0,00
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 pt-3 border-t border-slate-200/10">
+            <div>
+              <div class="text-[10px] uppercase tracking-wider text-slate-400">Ana Para (Maliyet)</div>
+              <div id="heroPrincipalVal" class="text-xs font-semibold text-slate-200 font-mono-num mt-0.5">₺0,00</div>
+            </div>
+            <div class="text-right">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400">Net Kâr / Zarar</div>
+              <div id="heroNetPnlVal" class="text-xs font-bold text-emerald-400 font-mono-num mt-0.5">+₺0,00 (%0,00)</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Conditional Single-Line Alert Pill (Only visible when Sibop >=21% or Stale >24h / Missed exists) -->
+      <div id="conditionalAlertWrap" class="hidden">
+        <button type="button" data-action="open-alerts-drawer" class="w-full px-3.5 py-2.5 rounded-2xl bg-rose-950/45 hover:bg-rose-950/65 active:scale-[0.99] border border-rose-500/35 flex items-center justify-between text-left transition">
+          <div class="flex items-center gap-2 min-w-0">
+            <span class="w-2 h-2 rounded-full bg-rose-400 animate-pulse shrink-0"></span>
+            <span id="alertPillSummary" class="text-xs font-medium text-rose-200 truncate">Portföy uyarısı mevcut</span>
+          </div>
+          <span class="text-[11px] font-semibold text-rose-300 shrink-0 ml-2">İncele &rarr;</span>
+        </button>
+      </div>
+
+      <!-- Horizontal Category Filter Chips -->
+      <div id="categoryChipsRow" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"></div>
+
+      <!-- Clean TEFAS Fund Cards List -->
+      <div id="tefasFundsList" class="space-y-2.5"></div>
+    </main>
+
+    <!-- TAB 2: ANALİZ -->
+    <section id="view-analiz" class="hidden view-animate space-y-3.5">
+      <!-- Strategy Profile Selector -->
+      <div id="analizStrategySelector" class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-[#0A0E17]/90 border border-slate-200/10"></div>
+
+      <!-- SVG Portfolio Growth Curve -->
+      <div class="obsidian-card p-4">
+        <div class="flex items-center justify-between mb-2">
+          <div>
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-200">Portföy Büyüme Eğrisi</h2>
+            <p class="text-[11px] text-slate-400">Ana para vs güncel portföy + realize kasa</p>
+          </div>
+          <span id="growthBadgePct" class="px-2 py-1 rounded-lg text-[11px] font-bold font-mono-num bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">+%0,0</span>
+        </div>
+        <div id="growthChartBox" class="w-full h-40 mt-2"></div>
+      </div>
+
+      <!-- 6-Category Target vs Actual Allocation Bars -->
+      <div class="obsidian-card p-4">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-200">Kategori Hedef vs Mevcut</h2>
+            <p id="analizStrategyDesc" class="text-[11px] text-slate-400">Dengeli Strateji Dağılımı</p>
+          </div>
+          <span class="text-[11px] font-mono-num text-sky-400 font-semibold">6 Kategori</span>
+        </div>
+        <div id="categoryAllocationBars" class="space-y-3"></div>
+      </div>
+
+      <!-- Realized Profit Vault History -->
+      <div class="obsidian-card p-4">
+        <div class="flex items-center justify-between mb-3">
+          <div>
+            <h2 class="text-xs font-bold uppercase tracking-wider text-slate-200">Kâr Realizasyon Kasası</h2>
+            <p class="text-[11px] text-slate-400">Tam adet kâr satışlarından biriken nakit havuzu</p>
+          </div>
+          <button type="button" data-action="clear-realized-logs" class="px-2.5 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 active:scale-95 border border-slate-200/10 text-[10px] font-semibold text-slate-300">
+            Geçmişi Temizle
+          </button>
+        </div>
+
+        <div class="p-3 rounded-xl bg-[#070A11] border border-emerald-500/20 flex items-center justify-between mb-3">
+          <span class="text-xs text-slate-400">Biriken Realize Kasa</span>
+          <span id="analizPoolTotal" class="text-sm font-bold font-mono-num text-emerald-400">₺0,00</span>
+        </div>
+
+        <div id="realizedLogsList" class="space-y-2 max-h-60 overflow-y-auto no-scrollbar"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: DENGELE -->
+    <section id="view-dengele" class="hidden view-animate space-y-3.5">
+      <!-- Universe Switcher: TEFAS Fonları vs BIST & DTM -->
+      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-[#0A0E17]/90 border border-slate-200/10">
+        <button type="button" data-rebalance-mode="tefas" class="py-2.5 px-3 rounded-xl text-xs font-bold transition text-center">
+          TEFAS Fonları (13)
+        </button>
+        <button type="button" data-rebalance-mode="bist" class="py-2.5 px-3 rounded-xl text-xs font-bold transition text-center">
+          BIST &amp; DTM (9 Varlık)
+        </button>
+      </div>
+
+      <!-- SUB-VIEW A: TEFAS REBALANCE ("Eksik Tamamla" + Min 100 TL Fund Rule) -->
+      <div id="rebalanceTefasPane" class="space-y-3.5">
+        <div id="dengeleStrategySelector" class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-[#0A0E17]/90 border border-slate-200/10"></div>
+
+        <div class="obsidian-card p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-xs font-bold uppercase tracking-wider text-slate-200">Eksik Tamamla · TEFAS</h2>
+              <p class="text-[11px] text-slate-400">Hedef üstü fonlar pas geçilir &middot; Min. 100 TL fon emri</p>
+            </div>
+            <span class="px-2 py-1 rounded-lg bg-sky-500/10 border border-sky-400/20 text-[10px] font-semibold text-sky-300">Min. ₺100</span>
+          </div>
+
+          <div>
+            <label for="tefasBudgetInput" class="block text-[11px] font-medium text-slate-400 mb-1.5">Eklenecek Yeni Nakit Bütçesi (₺)</label>
+            <input id="tefasBudgetInput" type="number" inputmode="decimal" min="0" step="100" value="5000" class="dark-input w-full px-3.5 py-2.5 text-sm font-bold font-mono-num" placeholder="Örn: 5000" />
+            <div class="grid grid-cols-4 gap-1.5 mt-2">
+              <button type="button" data-action="set-tefas-budget" data-amount="2500" class="py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 active:scale-95 border border-slate-200/10 text-[11px] font-mono-num font-semibold text-slate-300">2.500 ₺</button>
+              <button type="button" data-action="set-tefas-budget" data-amount="5000" class="py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 active:scale-95 border border-slate-200/10 text-[11px] font-mono-num font-semibold text-slate-300">5.000 ₺</button>
+              <button type="button" data-action="set-tefas-budget" data-amount="10000" class="py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 active:scale-95 border border-slate-200/10 text-[11px] font-mono-num font-semibold text-slate-300">10.000 ₺</button>
+              <button type="button" data-action="set-tefas-budget" data-amount="25000" class="py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 active:scale-95 border border-slate-200/10 text-[11px] font-mono-num font-semibold text-slate-300">25.000 ₺</button>
+            </div>
+          </div>
+
+          <div id="tefasRebalanceSummary" class="p-3 rounded-xl bg-[#070A11] border border-slate-200/10 flex items-center justify-between text-xs"></div>
+
+          <div id="tefasRebalanceList" class="space-y-2"></div>
+
+          <button type="button" data-action="apply-tefas-rebalance" class="w-full py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-slate-950 font-bold text-xs tracking-wide shadow-lg shadow-emerald-500/20 transition">
+            Önerilen Alımı Portföye İşle
+          </button>
+        </div>
+      </div>
+
+      <!-- SUB-VIEW B: ISOLATED BIST & DTM REBALANCE -->
+      <div id="rebalanceBistPane" class="hidden space-y-3.5">
+        <div class="obsidian-card p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-xs font-bold uppercase tracking-wider text-slate-200">BIST &amp; DTM Dengeleme</h2>
+              <p class="text-[11px] text-slate-400">Hisseler 1+ lot &middot; DTM fonu min. 100 TL</p>
+            </div>
+            <button type="button" data-action="toggle-bist-weights" class="px-2.5 py-1.5 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 active:scale-95 border border-sky-400/25 text-[11px] font-semibold text-sky-300">
+              % Hedef Düzenle
+            </button>
+          </div>
+
+          <!-- Inline Editable Target Percentages Drawer -->
+          <div id="bistWeightsDrawer" class="hidden p-3 rounded-2xl bg-[#070A11] border border-sky-400/25 space-y-2.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold text-slate-300">Hedef Ağırlıklar (Toplam = %100)</span>
+              <span id="bistWeightTotalBadge" class="text-[11px] font-mono-num font-bold text-emerald-400">%100</span>
+            </div>
+            <div id="bistWeightsInputsGrid" class="grid grid-cols-3 gap-2"></div>
+            <div class="flex justify-end gap-2 pt-1">
+              <button type="button" data-action="reset-bist-weights" class="px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-200/10 text-[10px] text-slate-300">Varsayılana Dön</button>
+              <button type="button" data-action="toggle-bist-weights" class="px-3 py-1 rounded-lg bg-sky-500/20 border border-sky-400/30 text-[10px] font-semibold text-sky-200">Tamam</button>
+            </div>
+          </div>
+
+          <!-- Held Lot Counts Editor -->
+          <div class="p-3 rounded-2xl bg-[#070A11] border border-slate-200/10">
+            <div class="flex items-center justify-between mb-2">
+              <span class="text-[11px] font-semibold text-slate-300">Mevcut Lotlarım (Diğer Aracı Kurum)</span>
+              <span id="bistCurrentTotalVal" class="text-xs font-mono-num font-bold text-sky-400">₺0,00</span>
+            </div>
+            <div id="bistHeldLotsGrid" class="grid grid-cols-3 gap-1.5"></div>
+          </div>
+
+          <!-- BIST Budget Input -->
+          <div>
+            <label for="bistBudgetInput" class="block text-[11px] font-medium text-slate-400 mb-1.5">Eklenecek BIST &amp; DTM Bütçesi (₺)</label>
+            <input id="bistBudgetInput" type="number" inputmode="decimal" min="0" step="100" value="5000" class="dark-input w-full px-3.5 py-2.5 text-sm font-bold font-mono-num" placeholder="Örn: 5000" />
+            <div class="grid grid-cols-4 gap-1.5 mt-2">
+              <button type="button" data-action="set-bist-budget" data-amount="2500" class="py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 active:scale-95 border border-slate-200/10 text-[11px] font-mono-num font-semibold text-slate-300">2.500 ₺</button>
+              <button type="button" data-action="set-bist-budget" data-amount="5000" class="py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 active:scale-95 border border-slate-200/10 text-[11px] font-mono-num font-semibold text-slate-300">5.000 ₺</button>
+              <button type="button" data-action="set-bist-budget" data-amount="10000" class="py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 active:scale-95 border border-slate-200/10 text-[11px] font-mono-num font-semibold text-slate-300">10.000 ₺</button>
+              <button type="button" data-action="set-bist-budget" data-amount="25000" class="py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 active:scale-95 border border-slate-200/10 text-[11px] font-mono-num font-semibold text-slate-300">25.000 ₺</button>
+            </div>
+          </div>
+
+          <div id="bistRebalanceSummary" class="p-3 rounded-xl bg-[#070A11] border border-slate-200/10 flex items-center justify-between text-xs"></div>
+
+          <div id="bistRebalanceList" class="space-y-2"></div>
+
+          <button type="button" data-action="apply-bist-rebalance" class="w-full py-3 rounded-2xl bg-sky-400 hover:bg-sky-300 active:scale-[0.99] text-slate-950 font-bold text-xs tracking-wide shadow-lg shadow-sky-500/20 transition">
+            Önerilen Lotları Mevcut Lotlarıma İşle
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: FİYAT / EKLE -->
+    <section id="view-fiyat" class="hidden view-animate space-y-3.5">
+      <!-- Universe Switcher: TEFAS vs BIST & DTM -->
+      <div class="grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-[#0A0E17]/90 border border-slate-200/10">
+        <button type="button" data-price-universe="tefas" class="py-2.5 px-3 rounded-xl text-xs font-bold transition text-center">
+          TEFAS Fonları
+        </button>
+        <button type="button" data-price-universe="bist" class="py-2.5 px-3 rounded-xl text-xs font-bold transition text-center">
+          BIST &amp; DTM
+        </button>
+      </div>
+
+      <!-- Mode Switcher: Metin Yapıştır | Hızlı Liste | + Yeni Fon Ekle -->
+      <div id="priceModeSelector" class="grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-[#0A0E17]/90 border border-slate-200/10">
+        <button type="button" data-price-mode="paste" class="py-2 px-2 rounded-xl text-[11px] font-bold transition text-center">Metin Yapıştır</button>
+        <button type="button" data-price-mode="list" class="py-2 px-2 rounded-xl text-[11px] font-bold transition text-center">Hızlı Liste</button>
+        <button type="button" id="addFundTabBtn" data-price-mode="add" class="py-2 px-2 rounded-xl text-[11px] font-bold transition text-center">+ Yeni Fon</button>
+      </div>
+
+      <!-- Mode 1: Bulk Paste -->
+      <div id="pricePastePane" class="obsidian-card p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h2 id="pastePaneTitle" class="text-xs font-bold uppercase tracking-wider text-slate-200">Toplu Fiyat Yapıştır</h2>
+            <p class="text-[11px] text-slate-400">Her satıra Kod ve Fiyat (Örn: GBV 11,55)</p>
+          </div>
+          <button type="button" data-action="fill-sample-paste" class="px-2.5 py-1.5 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 active:scale-95 border border-sky-400/25 text-[10px] font-semibold text-sky-300">
+            Son SS Listesini Doldur
+          </button>
+        </div>
+
+        <textarea id="bulkPasteTextarea" rows="7" class="dark-input w-full p-3 text-xs font-mono-num leading-relaxed" placeholder="GBV 11,55&#10;AFV 0,61&#10;YZG 9,71&#10;KGM 2,22&#10;GTA 1,47&#10;GOL 2,58&#10;KZL 26,05&#10;GUH 0,38&#10;TFF 40,09"></textarea>
+
+        <div id="pasteResultFeedback" class="hidden p-3 rounded-xl bg-[#070A11] border border-emerald-500/25 text-xs text-slate-200"></div>
+
+        <button type="button" data-action="process-bulk-paste" class="w-full py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-slate-950 font-bold text-xs tracking-wide shadow-lg shadow-emerald-500/20 transition">
+          Fiyatları Güncelle
+        </button>
+      </div>
+
+      <!-- Mode 2: Quick List -->
+      <div id="priceListPane" class="hidden obsidian-card p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <h2 id="quickListTitle" class="text-xs font-bold uppercase tracking-wider text-slate-200">Hızlı Fiyat Listesi</h2>
+          <span class="text-[11px] text-slate-400">Doğrudan düzenle</span>
+        </div>
+        <div id="quickPriceInputsList" class="space-y-2"></div>
+        <button type="button" data-action="save-quick-list" class="w-full py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-slate-950 font-bold text-xs tracking-wide shadow-lg shadow-emerald-500/20 transition">
+          Tüm Fiyatları Kaydet
+        </button>
+      </div>
+
+      <!-- Mode 3: Add New TEFAS Fund -->
+      <div id="priceAddPane" class="hidden obsidian-card p-4 space-y-3">
+        <div>
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-200">Yeni TEFAS Fonu Ekle</h2>
+          <p class="text-[11px] text-slate-400">Portföye yeni bir TEFAS fonu tanımla</p>
+        </div>
+
+        <div class="grid grid-cols-2 gap-2.5">
+          <div>
+            <label for="newFundCode" class="block text-[11px] text-slate-400 mb-1">Fon Kodu</label>
+            <input id="newFundCode" type="text" maxlength="6" placeholder="Örn: AFT" class="dark-input w-full px-3 py-2 text-xs font-bold uppercase font-mono-num" />
+          </div>
+          <div>
+            <label for="newFundCat" class="block text-[11px] text-slate-400 mb-1">Kategori</label>
+            <select id="newFundCat" class="dark-input w-full px-3 py-2 text-xs font-semibold">
+              <option value="Dolar">Dolar</option>
+              <option value="ABD" selected>ABD</option>
+              <option value="Altın">Altın</option>
+              <option value="Gümüş">Gümüş</option>
+              <option value="Avrupa">Avrupa</option>
+              <option value="Blockchain">Blockchain</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-2">
+          <div>
+            <label for="newFundQty" class="block text-[11px] text-slate-400 mb-1">Adet</label>
+            <input id="newFundQty" type="number" inputmode="decimal" step="0.0001" placeholder="100" class="dark-input w-full px-3 py-2 text-xs font-mono-num" />
+          </div>
+          <div>
+            <label for="newFundAvg" class="block text-[11px] text-slate-400 mb-1">Ort. Maliyet</label>
+            <input id="newFundAvg" type="number" inputmode="decimal" step="0.0001" placeholder="1,20" class="dark-input w-full px-3 py-2 text-xs font-mono-num" />
+          </div>
+          <div>
+            <label for="newFundPrice" class="block text-[11px] text-slate-400 mb-1">Güncel Fiyat</label>
+            <input id="newFundPrice" type="number" inputmode="decimal" step="0.0001" placeholder="1,35" class="dark-input w-full px-3 py-2 text-xs font-mono-num" />
+          </div>
+        </div>
+
+        <button type="button" data-action="submit-new-fund" class="w-full py-3 rounded-2xl bg-sky-400 hover:bg-sky-300 active:scale-[0.99] text-slate-950 font-bold text-xs tracking-wide shadow-lg shadow-sky-500/20 transition">
+          Portföye Ekle
+        </button>
+      </div>
+    </section>
+  </div>
+
+  <!-- Floating 4-Tab Bottom Navigation Dock -->
+  <nav class="bottom-dock" aria-label="Alt Menü">
+    <div class="relative grid grid-cols-4">
+      <div id="dockPill" class="dock-pill"></div>
+      <button type="button" data-tab="portfolio" class="relative z-10 py-2 flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="7" height="7" rx="1.5" />
+          <rect x="14" y="3" width="7" height="7" rx="1.5" />
+          <rect x="3" y="14" width="7" height="7" rx="1.5" />
+          <rect x="14" y="14" width="7" height="7" rx="1.5" />
+        </svg>
+        <span>Portföy</span>
+      </button>
+      <button type="button" data-tab="analiz" class="relative z-10 py-2 flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 17l6-6 4 4 8-8M17 7h4v4" />
+        </svg>
+        <span>Analiz</span>
+      </button>
+      <button type="button" data-tab="dengele" class="relative z-10 py-2 flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v18M3 9l9-6 9 6M5 14h14" />
+        </svg>
+        <span>Dengele</span>
+      </button>
+      <button type="button" data-tab="fiyat" class="relative z-10 py-2 flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14M5 12h14" />
+        </svg>
+        <span>Fiyat / Ekle</span>
+      </button>
+    </div>
+  </nav>
+
+  <!-- MODAL 1: Fund Detail & Edit Bottom Sheet -->
+  <div id="fundDetailModal" class="modal-backdrop" data-action="close-backdrop">
+    <div class="modal-sheet space-y-4">
+      <div class="flex items-center justify-between">
+        <div>
+          <div class="flex items-center gap-2">
+            <h3 id="modalFundCode" class="text-base font-extrabold text-slate-100 font-mono-num">TDG</h3>
+            <span id="modalFundCat" class="px-2 py-0.5 rounded-md text-[10px] font-semibold bg-sky-500/15 text-sky-300 border border-sky-400/20">Dolar</span>
+          </div>
+          <p id="modalFundUpdated" class="text-[11px] text-slate-400 mt-0.5">Son güncelleme: Bugün</p>
+        </div>
+        <button type="button" data-action="close-modals" class="w-8 h-8 rounded-full bg-slate-900 border border-slate-200/10 text-slate-400 hover:text-slate-100 flex items-center justify-center text-sm font-bold">&times;</button>
+      </div>
+
+      <div id="modalFundAlertBanner" class="hidden p-3 rounded-xl bg-rose-950/50 border border-rose-500/35 text-xs text-rose-200"></div>
+
+      <div class="grid grid-cols-2 gap-2.5">
+        <div>
+          <label for="editFundQty" class="block text-[11px] text-slate-400 mb-1">Adet (Lot)</label>
+          <input id="editFundQty" type="number" inputmode="decimal" step="0.0001" class="dark-input w-full px-3 py-2 text-xs font-mono-num" />
+        </div>
+        <div>
+          <label for="editFundAvg" class="block text-[11px] text-slate-400 mb-1">Ort. Maliyet (₺)</label>
+          <input id="editFundAvg" type="number" inputmode="decimal" step="0.0001" class="dark-input w-full px-3 py-2 text-xs font-mono-num" />
+        </div>
+        <div>
+          <label for="editFundPrice" class="block text-[11px] text-slate-400 mb-1">Güncel Fiyat (₺)</label>
+          <input id="editFundPrice" type="number" inputmode="decimal" step="0.0001" class="dark-input w-full px-3 py-2 text-xs font-mono-num" />
+        </div>
+        <div>
+          <label for="editFundPeak" class="block text-[11px] text-slate-400 mb-1">Zirve Ref. (₺)</label>
+          <input id="editFundPeak" type="number" inputmode="decimal" step="0.0001" class="dark-input w-full px-3 py-2 text-xs font-mono-num" />
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2 pt-1">
+        <button type="button" data-action="delete-fund" class="px-4 py-3 rounded-2xl bg-rose-500/15 hover:bg-rose-500/25 active:scale-95 border border-rose-500/30 text-rose-300 font-bold text-xs transition">
+          Fonu Sil
+        </button>
+        <button type="button" data-action="save-fund-edit" class="flex-1 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 active:scale-[0.99] text-slate-950 font-bold text-xs transition">
+          Değişiklikleri Kaydet
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Alerts Detail Drawer -->
+  <div id="alertsDrawerModal" class="modal-backdrop" data-action="close-backdrop">
+    <div class="modal-sheet space-y-3.5">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-bold uppercase tracking-wider text-slate-100">Portföy Uyarıları</h3>
+          <p class="text-[11px] text-slate-400">-%21 Sibop düşüş ve güncellenmeyen fiyat kontrolü</p>
+        </div>
+        <button type="button" data-action="close-modals" class="w-8 h-8 rounded-full bg-slate-900 border border-slate-200/10 text-slate-400 hover:text-slate-100 flex items-center justify-center text-sm font-bold">&times;</button>
+      </div>
+      <div id="alertsDrawerList" class="space-y-2.5 max-h-72 overflow-y-auto no-scrollbar"></div>
+      <button type="button" data-action="go-update-prices" class="w-full py-3 rounded-2xl bg-sky-400 hover:bg-sky-300 active:scale-[0.99] text-slate-950 font-bold text-xs transition">
+        Fiyat Güncelleme Ekranına Git
+      </button>
+    </div>
+  </div>
+
+  <!-- MODAL 3: Realized Pool Adjust Modal -->
+  <div id="poolModal" class="modal-backdrop" data-action="close-backdrop">
+    <div class="modal-sheet space-y-3.5">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-bold uppercase tracking-wider text-slate-100">Realize Kâr Kasası</h3>
+          <p class="text-[11px] text-slate-400">Kasa bakiyesini düzenle veya sıfırla</p>
+        </div>
+        <button type="button" data-action="close-modals" class="w-8 h-8 rounded-full bg-slate-900 border border-slate-200/10 text-slate-400 hover:text-slate-100 flex items-center justify-center text-sm font-bold">&times;</button>
+      </div>
+      <div>
+        <label for="poolInputVal" class="block text-[11px] text-slate-400 mb-1">Kasa Nakit Tutarı (₺)</label>
+        <input id="poolInputVal" type="number" inputmode="decimal" step="0.01" class="dark-input w-full px-3.5 py-2.5 text-sm font-bold font-mono-num" />
+      </div>
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" data-action="reset-pool" class="py-2.5 rounded-2xl bg-slate-900 border border-slate-200/10 text-xs font-semibold text-slate-300">Kasayı Sıfırla</button>
+        <button type="button" data-action="save-pool" class="py-2.5 rounded-2xl bg-emerald-500 text-slate-950 text-xs font-bold">Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: Backup & Export/Import Modal -->
+  <div id="backupModal" class="modal-backdrop" data-action="close-backdrop">
+    <div class="modal-sheet space-y-3.5">
+      <div class="flex items-center justify-between">
+        <div>
+          <h3 class="text-sm font-bold uppercase tracking-wider text-slate-100">Veri Yedekleme &amp; Sıfırlama</h3>
+          <p class="text-[11px] text-slate-400">JSON formatında dışa aktar veya geri yükle</p>
+        </div>
+        <button type="button" data-action="close-modals" class="w-8 h-8 rounded-full bg-slate-900 border border-slate-200/10 text-slate-400 hover:text-slate-100 flex items-center justify-center text-sm font-bold">&times;</button>
+      </div>
+
+      <button type="button" data-action="copy-backup-json" class="w-full py-2.5 rounded-2xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-400/30 text-xs font-bold text-sky-300 transition">
+        Yedek JSON Kodunu Panoya Kopyala
+      </button>
+
+      <div>
+        <label for="restoreJsonArea" class="block text-[11px] text-slate-400 mb-1">Yedek JSON Yapıştır &amp; Geri Yükle</label>
+        <textarea id="restoreJsonArea" rows="4" class="dark-input w-full p-2.5 text-[11px] font-mono-num" placeholder='{"funds": [...], "realizedPool": 0}'></textarea>
+      </div>
+
+      <div class="grid grid-cols-2 gap-2">
+        <button type="button" data-action="reset-defaults" class="py-2.5 rounded-2xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-xs font-bold text-rose-300">
+          Varsayılana Sıfırla
+        </button>
+        <button type="button" data-action="restore-backup-json" class="py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-bold">
+          Yedeği Yükle
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var TEFAS_KEY = 'tefas_2027_portfolio_v6';
+      var BIST_KEY = 'bist_rebalance_v1';
+      var DAY_MS = 24 * 60 * 60 * 1000;
+
+      var CATEGORIES = ['Dolar', 'ABD', 'Altın', 'Gümüş', 'Avrupa', 'Blockchain'];
+
+      var STRATEGIES = {
+        defansif: {
+          label: 'Defansif',
+          desc: 'Dolar %56 · Altın/Gümüş %24 · ABD %16',
+          weights: { Dolar: 56, ABD: 16, 'Altın': 19.2, 'Gümüş': 4.8, Avrupa: 3, Blockchain: 1 }
+        },
+        dengeli: {
+          label: 'Dengeli',
+          desc: '2027 Ana Kurgu · Dengeli Dağılım',
+          weights: { Dolar: 44, ABD: 25, 'Altın': 17.6, 'Gümüş': 4.4, Avrupa: 6, Blockchain: 3 }
+        },
+        atak: {
+          label: 'Atak',
+          desc: 'ABD %40 · Altın/Gümüş %20 · Dolar %25',
+          weights: { Dolar: 25, ABD: 40, 'Altın': 16.0, 'Gümüş': 4.0, Avrupa: 8, Blockchain: 7 }
+        }
+      };
+
+      var DEFAULT_TEFAS_FUNDS = [
+        { code: 'TDG', category: 'Dolar', price: 0.56, qty: 1000, avgCost: 0.52, peakPrice: 0.56 },
+        { code: 'ZPF', category: 'Dolar', price: 24.97, qty: 20, avgCost: 23.50, peakPrice: 24.97 },
+        { code: 'AFA', category: 'ABD', price: 1.23, qty: 250, avgCost: 1.15, peakPrice: 1.23 },
+        { code: 'AFS', category: 'ABD', price: 0.40, qty: 600, avgCost: 0.38, peakPrice: 0.40 },
+        { code: 'TFF', category: 'ABD', price: 40.09, qty: 8, avgCost: 37.50, peakPrice: 40.09 },
+        { code: 'GUH', category: 'ABD', price: 0.38, qty: 700, avgCost: 0.35, peakPrice: 0.38 },
+        { code: 'KZL', category: 'Altın', price: 26.05, qty: 15, avgCost: 23.80, peakPrice: 26.05 },
+        { code: 'GOL', category: 'Altın', price: 2.58, qty: 120, avgCost: 2.40, peakPrice: 2.58 },
+        { code: 'GTA', category: 'Altın', price: 1.47, qty: 180, avgCost: 1.38, peakPrice: 1.47 },
+        { code: 'KGM', category: 'Gümüş', price: 2.22, qty: 60, avgCost: 2.05, peakPrice: 2.22 },
+        { code: 'YZG', category: 'Gümüş', price: 9.71, qty: 15, avgCost: 8.90, peakPrice: 9.71 },
+        { code: 'AFV', category: 'Avrupa', price: 0.61, qty: 350, avgCost: 0.58, peakPrice: 0.61 },
+        { code: 'GBV', category: 'Blockchain', price: 11.55, qty: 15, avgCost: 10.40, peakPrice: 11.55 }
+      ];
+
+      var DEFAULT_BIST_ASSETS = [
+        { code: 'TUPRS', price: 338.25, targetPct: 18, qty: 0, isFund: false, sector: 'Enerji / Rafineri' },
+        { code: 'FROTO', price: 63.30, targetPct: 14, qty: 0, isFund: false, sector: 'Otomotiv İhracat' },
+        { code: 'ANHYT', price: 77.75, targetPct: 13, qty: 0, isFund: false, sector: 'Hayat Sigorta & BES' },
+        { code: 'ISMEN', price: 24.50, targetPct: 13, qty: 0, isFund: false, sector: 'Aracı Kurum & Finans' },
+        { code: 'ENKAI', price: 78.15, targetPct: 11, qty: 0, isFund: false, sector: 'İnşaat, Enerji & Döviz' },
+        { code: 'AKSA', price: 10.28, targetPct: 8, qty: 0, isFund: false, sector: 'Özel Kimya & Karbon' },
+        { code: 'PAGYO', price: 100.00, targetPct: 7, qty: 0, isFund: false, sector: 'Saf Kira GYO' },
+        { code: 'BIMAS', price: 377.25, targetPct: 6, qty: 0, isFund: false, sector: 'Gıda Perakende' },
+        { code: 'DTM', price: 1.25, targetPct: 10, qty: 0, isFund: true, sector: 'Temettü Fonu · Min. 100 TL' }
+      ];
+
+      var SAMPLE_TEFAS_PASTE = [
+        'GBV 11,55',
+        'AFV 0,61',
+        'YZG 9,71',
+        'KGM 2,22',
+        'GTA 1,47',
+        'GOL 2,58',
+        'KZL 26,05',
+        'GUH 0,38',
+        'TFF 40,09'
+      ].join('\n');
+
+      var SAMPLE_BIST_PASTE = [
+        'TUPRS 338,25',
+        'FROTO 63,30',
+        'ANHYT 77,75',
+        'ISMEN 24,50',
+        'ENKAI 78,15',
+        'AKSA 10,28',
+        'PAGYO 100,00',
+        'BIMAS 377,25',
+        'DTM 1,25'
+      ].join('\n');
+
+      /* Application State */
+      var state = {
+        tefas: null,
+        bist: null,
+        ui: {
+          activeTab: 'portfolio',
+          activeCategory: 'Tümü',
+          rebalanceMode: 'tefas',
+          priceUniverse: 'tefas',
+          priceMode: 'paste',
+          editingFundCode: null,
+          bistWeightsOpen: false
+        }
+      };
+
+      /* Formatting Helpers */
+      function fmtTRY(n) {
+        var num = Number(n) || 0;
+        return '₺' + num.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      }
+
+      function fmtPrice(n) {
+        var num = Number(n) || 0;
+        var decimals = num < 10 ? 4 : 2;
+        return '₺' + num.toLocaleString('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: decimals });
+      }
+
+      function fmtQty(n) {
+        var num = Number(n) || 0;
+        return Number.isInteger(num)
+          ? num.toLocaleString('tr-TR')
+          : num.toLocaleString('tr-TR', { minimumFractionDigits: 0, maximumFractionDigits: 4 });
+      }
+
+      function fmtPct(n) {
+        var num = Number(n) || 0;
+        return '%' + num.toLocaleString('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+      }
+
+      function parseNum(raw) {
+        if (typeof raw === 'number') return isFinite(raw) ? raw : NaN;
+        if (!raw) return NaN;
+        var s = String(raw).trim().replace(/[₺TLtl\s]/g, '');
+        if (!s) return NaN;
+        if (s.indexOf(',') !== -1 && s.indexOf('.') !== -1) {
+          if (s.lastIndexOf(',') > s.lastIndexOf('.')) {
+            s = s.replace(/\./g, '').replace(',', '.');
+          } else {
+            s = s.replace(/,/g, '');
+          }
+        } else if (s.indexOf(',') !== -1) {
+          s = s.replace(',', '.');
+        }
+        var val = parseFloat(s);
+        return isFinite(val) ? val : NaN;
+      }
+
+      function showToast(msg, isAlert) {
+        var banner = document.getElementById('toastBanner');
+        var textEl = document.getElementById('toastText');
+        var dotEl = document.getElementById('toastDot');
+        if (!banner || !textEl) return;
+        textEl.textContent = msg;
+        if (dotEl) {
+          dotEl.className = 'w-2 h-2 rounded-full shrink-0 ' + (isAlert ? 'bg-rose-400' : 'bg-emerald-400');
+        }
+        banner.classList.add('show');
+        clearTimeout(showToast._tid);
+        showToast._tid = setTimeout(function () {
+          banner.classList.remove('show');
+        }, 3000);
+      }
+
+      /* Safe Storage Loader with Legacy Backward Compatibility */
+      function normalizeCategory(rawCat, code) {
+        var map = {
+          usd: 'Dolar', dolar: 'Dolar',
+          us: 'ABD', abd: 'ABD',
+          gold: 'Altın', altin: 'Altın', 'altın': 'Altın',
+          silver: 'Gümüş', gumus: 'Gümüş', 'gümüş': 'Gümüş',
+          europe: 'Avrupa', avrupa: 'Avrupa',
+          blockchain: 'Blockchain'
+        };
+        if (rawCat && map[String(rawCat).toLowerCase()]) return map[String(rawCat).toLowerCase()];
+        if (CATEGORIES.indexOf(rawCat) !== -1) return rawCat;
+        var found = DEFAULT_TEFAS_FUNDS.find(function (f) { return f.code === code; });
+        return found ? found.category : 'Dolar';
+      }
+
+      function normalizeStrategy(rawStrat) {
+        var s = String(rawStrat || '').toLowerCase();
+        if (s === 'defansif' || s === 'defensive') return 'defansif';
+        if (s === 'atak' || s === 'aggressive') return 'atak';
+        return 'dengeli';
+      }
+
+      function createDefaultTefasState() {
+        var now = Date.now();
+        var funds = DEFAULT_TEFAS_FUNDS.map(function (f) {
+          return {
+            code: f.code,
+            category: f.category,
+            price: f.price,
+            qty: f.qty,
+            avgCost: f.avgCost,
+            peakPrice: f.peakPrice,
+            lastUpdated: now,
+            missedInLastBatch: false
+          };
+        });
+        var totalVal = funds.reduce(function (acc, f) { return acc + f.price * f.qty; }, 0);
+        return {
+          funds: funds,
+          realizedPool: 0,
+          realizedLogs: [],
+          history: [{ ts: now, value: totalVal }],
+          strategy: 'dengeli'
+        };
+      }
+
+      function createDefaultBistState() {
+        return {
+          assets: DEFAULT_BIST_ASSETS.map(function (a) {
+            return {
+              code: a.code,
+              price: a.price,
+              targetPct: a.targetPct,
+              qty: a.qty,
+              isFund: Boolean(a.isFund),
+              sector: a.sector
+            };
+          })
+        };
+      }
+
+      function safeLoad() {
+        /* 1. Load TEFAS */
+        var loadedTefas = null;
+        try {
+          var raw = localStorage.getItem(TEFAS_KEY);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            var rawFunds = Array.isArray(parsed.funds) ? parsed.funds : (Array.isArray(parsed.holdings) ? parsed.holdings : null);
+            if (rawFunds && rawFunds.length > 0) {
+              var now = Date.now();
+              var cleanFunds = rawFunds.map(function (item) {
+                var code = String(item.code || item.ticker || '').toUpperCase().trim();
+                var price = Math.max(0.0001, Number(item.price != null ? item.price : item.currentPrice) || 1);
+                var qty = Math.max(0, Number(item.qty != null ? item.qty : item.units) || 0);
+                var avgCost = Math.max(0.0001, Number(item.avgCost) || price);
+                var peakPrice = Math.max(price, avgCost, Number(item.peakPrice) || price);
+                return {
+                  code: code || 'FON',
+                  category: normalizeCategory(item.category, code),
+                  price: price,
+                  qty: qty,
+                  avgCost: avgCost,
+                  peakPrice: peakPrice,
+                  lastUpdated: Number(item.lastUpdated) || now,
+                  missedInLastBatch: Boolean(item.missedInLastBatch)
+                };
+              }).filter(function (f) { return f.code && f.qty > 0; });
+
+              if (cleanFunds.length > 0) {
+                loadedTefas = {
+                  funds: cleanFunds,
+                  realizedPool: Math.max(0, Number(parsed.realizedPool != null ? parsed.realizedPool : parsed.cashReserve) || 0),
+                  realizedLogs: Array.isArray(parsed.realizedLogs) ? parsed.realizedLogs : (Array.isArray(parsed.vaultLogs) ? parsed.vaultLogs : []),
+                  history: Array.isArray(parsed.history) && parsed.history.length > 0
+                    ? parsed.history
+                    : [{ ts: now, value: cleanFunds.reduce(function (s, f) { return s + f.price * f.qty; }, 0) }],
+                  strategy: normalizeStrategy(parsed.strategy || parsed.riskProfile)
+                };
+              }
+            }
+          }
+        } catch (err) {
+          loadedTefas = null;
+        }
+        state.tefas = loadedTefas || createDefaultTefasState();
+
+        /* 2. Load Isolated BIST & DTM */
+        var loadedBist = null;
+        try {
+          var rawBist = localStorage.getItem(BIST_KEY);
+          if (rawBist) {
+            var parsedBist = JSON.parse(rawBist);
+            var list = Array.isArray(parsedBist.assets) ? parsedBist.assets : (Array.isArray(parsedBist.stocks) ? parsedBist.stocks : null);
+            if (list && list.length > 0) {
+              var mapByCode = {};
+              list.forEach(function (a) {
+                if (a && a.code) mapByCode[String(a.code).toUpperCase().trim()] = a;
+              });
+              loadedBist = {
+                assets: DEFAULT_BIST_ASSETS.map(function (def) {
+                  var saved = mapByCode[def.code];
+                  return {
+                    code: def.code,
+                    price: saved && Number(saved.price) > 0 ? Number(saved.price) : def.price,
+                    targetPct: saved && Number(saved.targetPct != null ? saved.targetPct : saved.targetWeight) >= 0
+                      ? Number(saved.targetPct != null ? saved.targetPct : saved.targetWeight)
+                      : def.targetPct,
+                    qty: saved && Number(saved.qty != null ? saved.qty : saved.lots) >= 0
+                      ? Math.floor(Number(saved.qty != null ? saved.qty : saved.lots))
+                      : 0,
+                    isFund: def.code === 'DTM' ? true : Boolean(def.isFund),
+                    sector: def.sector
+                  };
+                })
+              };
+            }
+          }
+        } catch (err2) {
+          loadedBist = null;
+        }
+        state.bist = loadedBist || createDefaultBistState();
+        saveAll();
+      }
+
+      function saveAll() {
+        try {
+          localStorage.setItem(TEFAS_KEY, JSON.stringify(state.tefas));
+        } catch (e) {}
+        try {
+          localStorage.setItem(BIST_KEY, JSON.stringify(state.bist));
+        } catch (e2) {}
+      }
+
+      function recordSnapshot() {
+        var total = state.tefas.funds.reduce(function (s, f) { return s + f.price * f.qty; }, 0) + state.tefas.realizedPool;
+        state.tefas.history.push({ ts: Date.now(), value: total });
+        if (state.tefas.history.length > 36) {
+          state.tefas.history = state.tefas.history.slice(-36);
+        }
+      }
+
+      /* Drawdown & Stale Checks */
+      function getFundAlerts(f) {
+        var peak = Math.max(f.peakPrice || 0, f.avgCost || 0, f.price || 0);
+        var drawdownPct = peak > 0 ? ((peak - f.price) / peak) * 100 : 0;
+        var isSibop = drawdownPct >= 21;
+        var isStale = (Date.now() - (f.lastUpdated || 0)) > DAY_MS;
+        var isMissed = Boolean(f.missedInLastBatch);
+        return {
+          drawdownPct: drawdownPct,
+          isSibop: isSibop,
+          isStale: isStale,
+          isMissed: isMissed,
+          hasAny: isSibop || isStale || isMissed
+        };
+      }
+
+      /* Strategy Switchers Renderer */
+      function renderStrategySelectors() {
+        var keys = ['defansif', 'dengeli', 'atak'];
+        var html = keys.map(function (key) {
+          var active = state.tefas.strategy === key;
+          var cls = active
+            ? 'bg-sky-500/20 text-sky-200 border border-sky-400/35 shadow-sm'
+            : 'text-slate-400 hover:text-slate-200 border border-transparent';
+          return '<button type="button" data-strategy="' + key + '" class="py-2 px-2 rounded-xl text-xs font-bold transition ' + cls + '">' +
+            STRATEGIES[key].label +
+          '</button>';
+        }).join('');
+
+        ['portfolioStrategySelector', 'analizStrategySelector', 'dengeleStrategySelector'].forEach(function (id) {
+          var el = document.getElementById(id);
+          if (el) el.innerHTML = html;
+        });
+      }
+
+      /* Tab 1: Portföy Renderer */
+      function renderPortfolioView() {
+        var funds = state.tefas.funds;
+        var totalValue = 0;
+        var totalCost = 0;
+        var alertItems = [];
+
+        funds.forEach(function (f) {
+          totalValue += f.price * f.qty;
+          totalCost += f.avgCost * f.qty;
+          var al = getFundAlerts(f);
+          if (al.hasAny) alertItems.push({ fund: f, alert: al });
+        });
+
+        var netPnl = totalValue - totalCost;
+        var netPnlPct = totalCost > 0 ? (netPnl / totalCost) * 100 : 0;
+        var sign = netPnl >= 0 ? '+' : '';
+
+        document.getElementById('heroTotalVal').textContent = fmtTRY(totalValue);
+        document.getElementById('heroPrincipalVal').textContent = fmtTRY(totalCost);
+        document.getElementById('heroPoolVal').textContent = fmtTRY(state.tefas.realizedPool);
+
+        var pnlEl = document.getElementById('heroNetPnlVal');
+        pnlEl.textContent = sign + fmtTRY(netPnl) + ' (' + sign + fmtPct(netPnlPct) + ')';
+        pnlEl.className = 'text-xs font-bold font-mono-num mt-0.5 ' + (netPnl >= 0 ? 'text-emerald-400' : 'text-rose-400');
+
+        /* Conditional Single-Line Alert Pill */
+        var alertWrap = document.getElementById('conditionalAlertWrap');
+        var alertSummary = document.getElementById('alertPillSummary');
+        if (alertItems.length > 0) {
+          var sibopCount = alertItems.filter(function (x) { return x.alert.isSibop; }).length;
+          var staleCount = alertItems.filter(function (x) { return x.alert.isStale || x.alert.isMissed; }).length;
+          var parts = [];
+          if (sibopCount > 0) parts.push(sibopCount + ' Sibop (-%21+)');
+          if (staleCount > 0) parts.push(staleCount + ' Güncellenmeyen Fiyat');
+          alertSummary.textContent = parts.join(' · ');
+          alertWrap.classList.remove('hidden');
+        } else {
+          alertWrap.classList.add('hidden');
+        }
+
+        /* Category Filter Chips */
+        var allCats = ['Tümü'].concat(CATEGORIES);
+        document.getElementById('categoryChipsRow').innerHTML = allCats.map(function (cat) {
+          var active = state.ui.activeCategory === cat;
+          var cls = active
+            ? 'bg-sky-400 text-slate-950 font-bold border-sky-300'
+            : 'bg-[#0B0F17] text-slate-300 hover:text-white border-slate-200/10 font-medium';
+          return '<button type="button" data-cat="' + cat + '" class="px-3.5 py-1.5 rounded-full text-[11px] border shrink-0 transition ' + cls + '">' + cat + '</button>';
+        }).join('');
+
+        /* Filtered Fund Cards */
+        var filtered = state.ui.activeCategory === 'Tümü'
+          ? funds
+          : funds.filter(function (f) { return f.category === state.ui.activeCategory; });
+
+        var listEl = document.getElementById('tefasFundsList');
+        if (filtered.length === 0) {
+          listEl.innerHTML = '<div class="obsidian-card p-6 text-center text-xs text-slate-400">Bu kategoride fon bulunmuyor.</div>';
+          return;
+        }
+
+        listEl.innerHTML = filtered.map(function (f) {
+          var curVal = f.price * f.qty;
+          var costVal = f.avgCost * f.qty;
+          var profit = curVal - costVal;
+          var profitPct = costVal > 0 ? (profit / costVal) * 100 : 0;
+          var wholeProfitUnits = profit > 0 ? Math.floor(profit / f.price) : 0;
+          var al = getFundAlerts(f);
+          var pSign = profit >= 0 ? '+' : '';
+
+          var badges = '';
+          if (al.isSibop) {
+            badges += '<span class="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 border border-rose-500/35 text-[9px] font-bold">-%' + al.drawdownPct.toFixed(0) + ' Sibop</span>';
+          }
+          if (al.isStale || al.isMissed) {
+            badges += '<span class="px-1.5 py-0.5 rounded bg-rose-500/15 text-rose-200 border border-rose-400/25 text-[9px] font-semibold">Güncel Değil</span>';
+          }
+
+          var realizeBtnHtml = wholeProfitUnits >= 1
+            ? '<div class="mt-2.5 pt-2.5 border-t border-slate-200/10">' +
+                '<button type="button" data-action="realize-profit" data-code="' + f.code + '" class="w-full py-2 px-3 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 active:scale-[0.99] border border-emerald-400/35 text-emerald-300 font-bold text-[11px] flex items-center justify-center gap-1.5 transition">' +
+                  '<span>Kârı Realize Et (+' + wholeProfitUnits + ' Adet &middot; ' + fmtTRY(wholeProfitUnits * f.price) + ')</span>' +
+                '</button>' +
+              '</div>'
+            : '';
+
+          return '<div data-action="open-fund-modal" data-code="' + f.code + '" role="button" tabindex="0" class="obsidian-card p-3.5 hover:border-slate-200/20 active:scale-[0.995] transition cursor-pointer">' +
+            '<div class="flex items-center justify-between gap-2">' +
+              '<div class="flex items-center gap-2 flex-wrap">' +
+                '<span class="text-sm font-extrabold font-mono-num text-slate-100">' + f.code + '</span>' +
+                '<span class="px-2 py-0.5 rounded-md bg-slate-800/90 border border-slate-200/10 text-[10px] font-semibold text-slate-300">' + f.category + '</span>' +
+                badges +
+              '</div>' +
+              '<div class="text-right font-mono-num">' +
+                '<div class="text-sm font-bold text-slate-100">' + fmtTRY(curVal) + '</div>' +
+              '</div>' +
+            '</div>' +
+            '<div class="flex items-center justify-between mt-1.5 text-[11px] font-mono-num">' +
+              '<span class="text-slate-400">' + fmtQty(f.qty) + ' adet &middot; ' + fmtPrice(f.price) + '</span>' +
+              '<span class="font-semibold ' + (profit >= 0 ? 'text-emerald-400' : 'text-rose-400') + '">' + pSign + fmtTRY(profit) + ' (' + pSign + fmtPct(profitPct) + ')</span>' +
+            '</div>' +
+            realizeBtnHtml +
+          '</div>';
+        }).join('');
+      }
+
+      /* Tab 2: Analiz Renderer */
+      function renderAnalizView() {
+        var strat = STRATEGIES[state.tefas.strategy] || STRATEGIES.dengeli;
+        document.getElementById('analizStrategyDesc').textContent = strat.label + ' · ' + strat.desc;
+
+        var totalHoldings = state.tefas.funds.reduce(function (s, f) { return s + f.price * f.qty; }, 0);
+        var totalCost = state.tefas.funds.reduce(function (s, f) { return s + f.avgCost * f.qty; }, 0);
+        var totalWealth = totalHoldings + state.tefas.realizedPool;
+        var netPct = totalCost > 0 ? ((totalHoldings - totalCost) / totalCost) * 100 : 0;
+
+        var badge = document.getElementById('growthBadgePct');
+        badge.textContent = (netPct >= 0 ? '+' : '') + fmtPct(netPct);
+        badge.className = 'px-2 py-1 rounded-lg text-[11px] font-bold font-mono-num ' +
+          (netPct >= 0 ? 'bg-emerald-500/15 text-emerald-300 border border-emerald-500/25' : 'bg-rose-500/15 text-rose-300 border border-rose-500/25');
+
+        /* Build SVG Growth Curve */
+        var hist = state.tefas.history.slice(-16);
+        if (hist.length === 1) {
+          hist = [{ ts: hist[0].ts - DAY_MS, value: totalCost || hist[0].value * 0.96 }, hist[0]];
+        }
+        var vals = hist.map(function (h) { return h.value; }).concat([totalCost]);
+        var minV = Math.min.apply(null, vals) * 0.985;
+        var maxV = Math.max.apply(null, vals) * 1.015;
+        if (maxV <= minV) maxV = minV + 100;
+
+        var w = 380;
+        var h = 140;
+        var pts = hist.map(function (pt, idx) {
+          var x = (idx / Math.max(1, hist.length - 1)) * (w - 20) + 10;
+          var y = h - 18 - ((pt.value - minV) / (maxV - minV)) * (h - 36);
+          return x.toFixed(1) + ',' + y.toFixed(1);
+        });
+        var costY = (h - 18 - ((totalCost - minV) / (maxV - minV)) * (h - 36)).toFixed(1);
+        var polyPoints = pts.join(' ');
+        var areaPoints = '10,' + (h - 12) + ' ' + polyPoints + ' ' + (w - 10) + ',' + (h - 12);
+
+        document.getElementById('growthChartBox').innerHTML =
+          '<svg viewBox="0 0 ' + w + ' ' + h + '" class="w-full h-full overflow-visible">' +
+            '<defs>' +
+              '<linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">' +
+                '<stop offset="0%" stop-color="#38BDF8" stop-opacity="0.30" />' +
+                '<stop offset="100%" stop-color="#38BDF8" stop-opacity="0.0" />' +
+              '</linearGradient>' +
+            '</defs>' +
+            '<line x1="10" y1="' + costY + '" x2="' + (w - 10) + '" y2="' + costY + '" stroke="rgba(148,163,184,0.35)" stroke-width="1" stroke-dasharray="4 4" />' +
+            '<polygon points="' + areaPoints + '" fill="url(#areaGrad)" />' +
+            '<polyline fill="none" stroke="#38BDF8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" points="' + polyPoints + '" />' +
+          '</svg>';
+
+        /* 6-Category Allocation Bars */
+        var catTotals = {};
+        CATEGORIES.forEach(function (c) { catTotals[c] = 0; });
+        state.tefas.funds.forEach(function (f) {
+          catTotals[f.category] = (catTotals[f.category] || 0) + f.price * f.qty;
+        });
+
+        document.getElementById('categoryAllocationBars').innerHTML = CATEGORIES.map(function (cat) {
+          var actualPct = totalHoldings > 0 ? (catTotals[cat] / totalHoldings) * 100 : 0;
+          var targetPct = strat.weights[cat] || 0;
+          var diff = actualPct - targetPct;
+          var barColor = Math.abs(diff) <= 2 ? 'bg-emerald-400' : (diff < 0 ? 'bg-sky-400' : 'bg-slate-400');
+          return '<div>' +
+            '<div class="flex items-center justify-between text-[11px] mb-1">' +
+              '<span class="font-semibold text-slate-200">' + cat + '</span>' +
+              '<span class="font-mono-num text-slate-400">Mevcut <strong class="text-slate-100">' + fmtPct(actualPct) + '</strong> / Hedef <strong class="text-sky-300">' + fmtPct(targetPct) + '</strong></span>' +
+            '</div>' +
+            '<div class="w-full h-2 rounded-full bg-slate-900 overflow-hidden relative">' +
+              '<div class="h-full rounded-full ' + barColor + ' transition-all duration-300" style="width:' + Math.min(100, actualPct).toFixed(1) + '%"></div>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+
+        /* Realized Pool & Logs */
+        document.getElementById('analizPoolTotal').textContent = fmtTRY(state.tefas.realizedPool);
+        var logsEl = document.getElementById('realizedLogsList');
+        if (!state.tefas.realizedLogs || state.tefas.realizedLogs.length === 0) {
+          logsEl.innerHTML = '<div class="text-center py-4 text-[11px] text-slate-500">Henüz realize edilmiş kâr kaydı bulunmuyor.</div>';
+        } else {
+          logsEl.innerHTML = state.tefas.realizedLogs.slice().reverse().map(function (log) {
+            var d = new Date(log.ts || Date.now()).toLocaleDateString('tr-TR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+            return '<div class="p-2.5 rounded-xl bg-[#070A11] border border-slate-200/10 flex items-center justify-between text-xs">' +
+              '<div>' +
+                '<span class="font-bold font-mono-num text-slate-100">' + log.code + '</span>' +
+                '<span class="text-slate-400 text-[11px] ml-1.5">+' + log.units + ' adet @ ' + fmtPrice(log.price) + '</span>' +
+                '<div class="text-[10px] text-slate-500">' + d + '</div>' +
+              '</div>' +
+              '<span class="font-bold font-mono-num text-emerald-400">+' + fmtTRY(log.amount) + '</span>' +
+            '</div>';
+          }).join('');
+        }
+      }
+
+      /* TEFAS Rebalance Calculation ("Eksik Tamamla" + STRICT Min 100 TL Fund Order Rule) */
+      function computeTefasPlan() {
+        var budgetInput = document.getElementById('tefasBudgetInput');
+        var budget = Math.max(0, parseNum(budgetInput ? budgetInput.value : 0) || 0);
+        var strat = STRATEGIES[state.tefas.strategy] || STRATEGIES.dengeli;
+        var funds = state.tefas.funds;
+        var currentTotal = funds.reduce(function (s, f) { return s + f.price * f.qty; }, 0);
+        var totalAfter = currentTotal + budget;
+
+        var catCount = {};
+        CATEGORIES.forEach(function (c) { catCount[c] = 0; });
+        funds.forEach(function (f) { catCount[f.category] = (catCount[f.category] || 0) + 1; });
+
+        var activeCatWeightSum = 0;
+        CATEGORIES.forEach(function (c) {
+          if (catCount[c] > 0) activeCatWeightSum += (strat.weights[c] || 0);
+        });
+
+        var items = funds.map(function (f) {
+          var rawCatW = strat.weights[f.category] || 0;
+          var normCatPct = activeCatWeightSum > 0 ? (rawCatW / activeCatWeightSum) * 100 : 0;
+          var targetPct = catCount[f.category] > 0 ? normCatPct / catCount[f.category] : 0;
+          var curVal = f.price * f.qty;
+          var curPct = currentTotal > 0 ? (curVal / currentTotal) * 100 : 0;
+          var targetValAfter = totalAfter * (targetPct / 100);
+          var deficit = Math.max(0, targetValAfter - curVal);
+          var minUnitsFor100 = Math.max(1, Math.ceil((100 - 1e-9) / f.price));
+          var minCostFor100 = minUnitsFor100 * f.price;
+          return {
+            fund: f,
+            curVal: curVal,
+            curPct: curPct,
+            targetPct: targetPct,
+            targetValAfter: targetValAfter,
+            deficit: deficit,
+            minUnitsFor100: minUnitsFor100,
+            minCostFor100: minCostFor100,
+            buyUnits: 0,
+            buyCost: 0,
+            status: 'target_ok'
+          };
+        });
+
+        var remaining = budget;
+        /* Iteratively allocate to underweight funds that can satisfy >= 100 TL whole-unit order */
+        var eligible = items.filter(function (it) {
+          return it.deficit > 0 && it.minCostFor100 <= budget;
+        });
+
+        while (eligible.length > 0 && remaining >= 100) {
+          var totalDef = eligible.reduce(function (s, it) { return s + it.deficit; }, 0);
+          if (totalDef <= 0) break;
+
+          var anyBelowMin = false;
+          for (var i = 0; i < eligible.length; i++) {
+            var it = eligible[i];
+            var rawShare = (it.deficit / totalDef) * remaining;
+            var units = Math.floor(rawShare / it.fund.price);
+            var cost = units * it.fund.price;
+            if (cost < 100) {
+              /* Cannot reach 100 TL minimum with its proportional share -> exclude and redistribute */
+              eligible.splice(i, 1);
+              anyBelowMin = true;
+              break;
+            }
+          }
+          if (anyBelowMin) continue;
+
+          /* All remaining eligible items meet >= 100 TL */
+          eligible.forEach(function (it) {
+            var rawShare = (it.deficit / totalDef) * remaining;
+            var units = Math.max(it.minUnitsFor100, Math.floor(rawShare / it.fund.price));
+            if (units * it.fund.price > remaining) {
+              units = Math.floor(remaining / it.fund.price);
+            }
+            if (units * it.fund.price >= 100) {
+              it.buyUnits = units;
+              it.buyCost = units * it.fund.price;
+              remaining -= it.buyCost;
+            }
+          });
+          break;
+        }
+
+        /* Sweep residual cash into underweight funds that already qualified with >= 100 TL */
+        var qualified = items.filter(function (it) { return it.buyCost >= 100; });
+        var guard = 0;
+        while (qualified.length > 0 && guard < 500) {
+          guard++;
+          qualified.sort(function (a, b) {
+            var gapA = a.targetValAfter - (a.curVal + a.buyCost);
+            var gapB = b.targetValAfter - (b.curVal + b.buyCost);
+            return gapB - gapA;
+          });
+          var picked = null;
+          for (var j = 0; j < qualified.length; j++) {
+            if (qualified[j].fund.price <= remaining + 1e-6) {
+              picked = qualified[j];
+              break;
+            }
+          }
+          if (!picked) break;
+          picked.buyUnits += 1;
+          picked.buyCost = picked.buyUnits * picked.fund.price;
+          remaining -= picked.fund.price;
+        }
+
+        var actualSpent = items.reduce(function (s, it) { return s + it.buyCost; }, 0);
+        var finalTotal = currentTotal + actualSpent;
+
+        items.forEach(function (it) {
+          it.afterPct = finalTotal > 0 ? ((it.curVal + it.buyCost) / finalTotal) * 100 : 0;
+          if (it.buyUnits > 0) {
+            it.status = 'buy';
+          } else if (it.deficit > 0) {
+            it.status = 'below_min';
+          } else {
+            it.status = 'over_target';
+          }
+        });
+
+        return {
+          budget: budget,
+          actualSpent: actualSpent,
+          unspent: Math.max(0, budget - actualSpent),
+          items: items
+        };
+      }
+
+      function renderTefasRebalance() {
+        var plan = computeTefasPlan();
+        state._lastTefasPlan = plan;
+
+        document.getElementById('tefasRebalanceSummary').innerHTML =
+          '<div>' +
+            '<span class="text-slate-400">Planlanan Alım: </span>' +
+            '<strong class="font-mono-num text-emerald-400">' + fmtTRY(plan.actualSpent) + '</strong>' +
+          '</div>' +
+          '<div>' +
+            '<span class="text-slate-400">Kalan Nakit: </span>' +
+            '<strong class="font-mono-num text-slate-200">' + fmtTRY(plan.unspent) + '</strong>' +
+          '</div>';
+
+        document.getElementById('tefasRebalanceList').innerHTML = plan.items.map(function (it) {
+          var badge = '';
+          if (it.status === 'buy') {
+            badge = '<span class="px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 font-mono-num text-[11px] font-bold">+' + it.buyUnits + ' Adet &middot; ' + fmtTRY(it.buyCost) + '</span>';
+          } else if (it.status === 'below_min') {
+            badge = '<span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-400 border border-slate-200/10 text-[10px]">100 TL Altı (Pas)</span>';
+          } else {
+            badge = '<span class="px-2 py-0.5 rounded-md bg-slate-900 text-slate-500 border border-slate-200/5 text-[10px]">Hedef Üstü</span>';
+          }
+
+          return '<div class="p-3 rounded-xl bg-[#070A11] border ' + (it.status === 'buy' ? 'border-emerald-500/30' : 'border-slate-200/5 opacity-75') + '">' +
+            '<div class="flex items-center justify-between gap-2">' +
+              '<div class="flex items-center gap-2">' +
+                '<span class="text-xs font-extrabold font-mono-num text-slate-100">' + it.fund.code + '</span>' +
+                '<span class="text-[10px] text-slate-400">' + fmtPrice(it.fund.price) + '</span>' +
+              '</div>' +
+              badge +
+            '</div>' +
+            '<div class="mt-1.5 flex items-center justify-between text-[10px] font-mono-num text-slate-400">' +
+              '<span>Mevcut ' + fmtPct(it.curPct) + ' &rarr; Sonra <strong class="text-slate-200">' + fmtPct(it.afterPct) + '</strong></span>' +
+              '<span>Hedef <strong class="text-sky-300">' + fmtPct(it.targetPct) + '</strong></span>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+      }
+
+      /* Isolated BIST & DTM Rebalance Calculation */
+      function computeBistPlan() {
+        var budgetInput = document.getElementById('bistBudgetInput');
+        var budget = Math.max(0, parseNum(budgetInput ? budgetInput.value : 0) || 0);
+        var assets = state.bist.assets;
+        var currentTotal = assets.reduce(function (s, a) { return s + a.price * a.qty; }, 0);
+        var totalAfter = currentTotal + budget;
+        var totalPctSum = assets.reduce(function (s, a) { return s + (Number(a.targetPct) || 0); }, 0);
+
+        var items = assets.map(function (a) {
+          var normPct = totalPctSum > 0 ? ((Number(a.targetPct) || 0) / totalPctSum) * 100 : 0;
+          var curVal = a.price * a.qty;
+          var curPct = currentTotal > 0 ? (curVal / currentTotal) * 100 : 0;
+          var targetValAfter = totalAfter * (normPct / 100);
+          var deficit = Math.max(0, targetValAfter - curVal);
+          var minOrderTL = a.isFund ? 100 : a.price;
+          return {
+            asset: a,
+            curVal: curVal,
+            curPct: curPct,
+            targetPct: normPct,
+            targetValAfter: targetValAfter,
+            deficit: deficit,
+            minOrderTL: minOrderTL,
+            buyLots: 0,
+            buyCost: 0,
+            status: 'over_target'
+          };
+        });
+
+        var remaining = budget;
+        var eligible = items.filter(function (it) {
+          return it.deficit > 0 && it.minOrderTL <= budget;
+        });
+
+        while (eligible.length > 0 && remaining > 0) {
+          var totalDef = eligible.reduce(function (s, it) { return s + it.deficit; }, 0);
+          if (totalDef <= 0) break;
+
+          var droppedFund = false;
+          for (var i = 0; i < eligible.length; i++) {
+            var it = eligible[i];
+            if (it.asset.isFund) {
+              var rawShare = (it.deficit / totalDef) * remaining;
+              var units = Math.floor(rawShare / it.asset.price);
+              if (units * it.asset.price < 100) {
+                /* DTM fund < 100 TL: skip DTM and redirect share to underweight equities */
+                eligible.splice(i, 1);
+                droppedFund = true;
+                break;
+              }
+            }
+          }
+          if (droppedFund) continue;
+
+          eligible.forEach(function (it) {
+            var rawShare = (it.deficit / totalDef) * remaining;
+            var lots = Math.floor(rawShare / it.asset.price);
+            var cost = lots * it.asset.price;
+            if (it.asset.isFund && cost < 100) {
+              lots = 0;
+              cost = 0;
+            }
+            if (lots > 0 && cost <= remaining + 1e-6) {
+              it.buyLots = lots;
+              it.buyCost = cost;
+              remaining -= cost;
+            }
+          });
+          break;
+        }
+
+        /* Sweep residual cash onto underweight equities (or DTM if already >= 100 TL) */
+        var sweepPool = items.filter(function (it) {
+          if (it.deficit <= 0) return false;
+          if (it.asset.isFund) return it.buyCost >= 100;
+          return true;
+        });
+
+        var guard = 0;
+        while (sweepPool.length > 0 && guard < 500) {
+          guard++;
+          sweepPool.sort(function (a, b) {
+            var gapA = a.targetValAfter - (a.curVal + a.buyCost);
+            var gapB = b.targetValAfter - (b.curVal + b.buyCost);
+            return gapB - gapA;
+          });
+          var chosen = null;
+          for (var k = 0; k < sweepPool.length; k++) {
+            if (sweepPool[k].asset.price <= remaining + 1e-6) {
+              chosen = sweepPool[k];
+              break;
+            }
+          }
+          if (!chosen) break;
+          chosen.buyLots += 1;
+          chosen.buyCost = chosen.buyLots * chosen.asset.price;
+          remaining -= chosen.asset.price;
+        }
+
+        var actualSpent = items.reduce(function (s, it) { return s + it.buyCost; }, 0);
+        var finalTotal = currentTotal + actualSpent;
+
+        items.forEach(function (it) {
+          it.afterPct = finalTotal > 0 ? ((it.curVal + it.buyCost) / finalTotal) * 100 : 0;
+          if (it.buyLots > 0) {
+            it.status = 'buy';
+          } else if (it.asset.isFund && it.deficit > 0) {
+            it.status = 'fund_below_min';
+          } else if (it.deficit > 0) {
+            it.status = 'below_lot';
+          } else {
+            it.status = 'over_target';
+          }
+        });
+
+        return {
+          budget: budget,
+          currentTotal: currentTotal,
+          actualSpent: actualSpent,
+          unspent: Math.max(0, budget - actualSpent),
+          items: items
+        };
+      }
+
+      function renderBistRebalance() {
+        var assets = state.bist.assets;
+        var currentTotal = assets.reduce(function (s, a) { return s + a.price * a.qty; }, 0);
+        document.getElementById('bistCurrentTotalVal').textContent = fmtTRY(currentTotal);
+
+        /* Held Lots Grid */
+        document.getElementById('bistHeldLotsGrid').innerHTML = assets.map(function (a) {
+          return '<div class="p-2 rounded-xl bg-[#0B0F17] border border-slate-200/10">' +
+            '<div class="flex items-center justify-between mb-1">' +
+              '<span class="text-[11px] font-bold font-mono-num text-slate-200">' + a.code + '</span>' +
+              '<span class="text-[9px] text-slate-400">' + (a.isFund ? 'Fon' : 'Lot') + '</span>' +
+            '</div>' +
+            '<div class="flex items-center gap-1">' +
+              '<button type="button" data-action="step-bist-lot" data-code="' + a.code + '" data-delta="-1" class="w-6 h-6 rounded-lg bg-slate-900 border border-slate-200/10 text-slate-300 font-bold text-xs flex items-center justify-center active:scale-90">-</button>' +
+              '<input type="number" inputmode="numeric" data-bist-lot-input="' + a.code + '" value="' + a.qty + '" min="0" class="dark-input w-full py-0.5 px-1 text-center text-[11px] font-mono-num font-bold" />' +
+              '<button type="button" data-action="step-bist-lot" data-code="' + a.code + '" data-delta="1" class="w-6 h-6 rounded-lg bg-slate-900 border border-slate-200/10 text-slate-300 font-bold text-xs flex items-center justify-center active:scale-90">+</button>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+
+        /* Target Weights Drawer */
+        var weightsDrawer = document.getElementById('bistWeightsDrawer');
+        if (state.ui.bistWeightsOpen) {
+          weightsDrawer.classList.remove('hidden');
+        } else {
+          weightsDrawer.classList.add('hidden');
+        }
+
+        var sumPct = assets.reduce(function (s, a) { return s + (Number(a.targetPct) || 0); }, 0);
+        var badge = document.getElementById('bistWeightTotalBadge');
+        badge.textContent = '%' + sumPct.toFixed(0);
+        badge.className = 'text-[11px] font-mono-num font-bold ' + (Math.abs(sumPct - 100) < 0.01 ? 'text-emerald-400' : 'text-rose-400');
+
+        document.getElementById('bistWeightsInputsGrid').innerHTML = assets.map(function (a) {
+          return '<div class="p-2 rounded-xl bg-[#0B0F17] border border-slate-200/10">' +
+            '<div class="text-[10px] font-bold font-mono-num text-slate-300 mb-1">' + a.code + ' (%)</div>' +
+            '<input type="number" inputmode="decimal" step="1" min="0" max="100" data-bist-weight-input="' + a.code + '" value="' + a.targetPct + '" class="dark-input w-full px-2 py-1 text-xs font-mono-num font-bold" />' +
+          '</div>';
+        }).join('');
+
+        var plan = computeBistPlan();
+        state._lastBistPlan = plan;
+
+        document.getElementById('bistRebalanceSummary').innerHTML =
+          '<div>' +
+            '<span class="text-slate-400">Planlanan Alım: </span>' +
+            '<strong class="font-mono-num text-sky-400">' + fmtTRY(plan.actualSpent) + '</strong>' +
+          '</div>' +
+          '<div>' +
+            '<span class="text-slate-400">Kalan Nakit: </span>' +
+            '<strong class="font-mono-num text-slate-200">' + fmtTRY(plan.unspent) + '</strong>' +
+          '</div>';
+
+        document.getElementById('bistRebalanceList').innerHTML = plan.items.map(function (it) {
+          var unitWord = it.asset.isFund ? 'Adet' : 'Lot';
+          var badgeHtml = '';
+          if (it.status === 'buy') {
+            badgeHtml = '<span class="px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300 border border-sky-400/30 font-mono-num text-[11px] font-bold">+' + it.buyLots + ' ' + unitWord + ' &middot; ' + fmtTRY(it.buyCost) + '</span>';
+          } else if (it.status === 'fund_below_min') {
+            badgeHtml = '<span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-400 border border-slate-200/10 text-[10px]">DTM Min. 100 TL Altı (Pas)</span>';
+          } else if (it.status === 'below_lot') {
+            badgeHtml = '<span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-400 border border-slate-200/10 text-[10px]">1 Lot Altı</span>';
+          } else {
+            badgeHtml = '<span class="px-2 py-0.5 rounded-md bg-slate-900 text-slate-500 border border-slate-200/5 text-[10px]">Hedef Üstü</span>';
+          }
+
+          return '<div class="p-3 rounded-xl bg-[#070A11] border ' + (it.status === 'buy' ? 'border-sky-400/30' : 'border-slate-200/5 opacity-75') + '">' +
+            '<div class="flex items-center justify-between gap-2">' +
+              '<div class="flex items-center gap-2">' +
+                '<span class="text-xs font-extrabold font-mono-num text-slate-100">' + it.asset.code + '</span>' +
+                '<span class="text-[10px] text-slate-400">' + fmtPrice(it.asset.price) + ' &middot; ' + it.asset.qty + ' ' + unitWord.toLowerCase() + '</span>' +
+              '</div>' +
+              badgeHtml +
+            '</div>' +
+            '<div class="mt-1.5 flex items-center justify-between text-[10px] font-mono-num text-slate-400">' +
+              '<span>Mevcut ' + fmtPct(it.curPct) + ' &rarr; Sonra <strong class="text-slate-200">' + fmtPct(it.afterPct) + '</strong></span>' +
+              '<span>Hedef <strong class="text-sky-300">' + fmtPct(it.targetPct) + '</strong></span>' +
+            '</div>' +
+          '</div>';
+        }).join('');
+      }
+
+      function renderDengeleView() {
+        var isTefas = state.ui.rebalanceMode === 'tefas';
+        document.querySelectorAll('[data-rebalance-mode]').forEach(function (btn) {
+          var active = btn.getAttribute('data-rebalance-mode') === state.ui.rebalanceMode;
+          btn.className = 'py-2.5 px-3 rounded-xl text-xs font-bold transition text-center ' +
+            (active ? 'bg-sky-500/20 text-sky-200 border border-sky-400/35' : 'text-slate-400 hover:text-slate-200 border border-transparent');
+        });
+
+        var tefasPane = document.getElementById('rebalanceTefasPane');
+        var bistPane = document.getElementById('rebalanceBistPane');
+        if (isTefas) {
+          tefasPane.classList.remove('hidden');
+          bistPane.classList.add('hidden');
+          renderTefasRebalance();
+        } else {
+          tefasPane.classList.add('hidden');
+          bistPane.classList.remove('hidden');
+          renderBistRebalance();
+        }
+      }
+
+      /* Tab 4: Fiyat / Ekle Renderer */
+      function renderFiyatView() {
+        var isTefas = state.ui.priceUniverse === 'tefas';
+        document.querySelectorAll('[data-price-universe]').forEach(function (btn) {
+          var active = btn.getAttribute('data-price-universe') === state.ui.priceUniverse;
+          btn.className = 'py-2.5 px-3 rounded-xl text-xs font-bold transition text-center ' +
+            (active ? 'bg-sky-500/20 text-sky-200 border border-sky-400/35' : 'text-slate-400 hover:text-slate-200 border border-transparent');
+        });
+
+        var addTabBtn = document.getElementById('addFundTabBtn');
+        var modeSel = document.getElementById('priceModeSelector');
+        if (isTefas) {
+          addTabBtn.classList.remove('hidden');
+          modeSel.className = 'grid grid-cols-3 gap-1.5 p-1 rounded-2xl bg-[#0A0E17]/90 border border-slate-200/10';
+        } else {
+          addTabBtn.classList.add('hidden');
+          modeSel.className = 'grid grid-cols-2 gap-1.5 p-1 rounded-2xl bg-[#0A0E17]/90 border border-slate-200/10';
+          if (state.ui.priceMode === 'add') state.ui.priceMode = 'paste';
+        }
+
+        document.querySelectorAll('[data-price-mode]').forEach(function (btn) {
+          var active = btn.getAttribute('data-price-mode') === state.ui.priceMode;
+          btn.className = 'py-2 px-2 rounded-xl text-[11px] font-bold transition text-center ' +
+            (active ? 'bg-slate-800 text-slate-100 border border-slate-200/15' : 'text-slate-400 hover:text-slate-200 border border-transparent');
+        });
+
+        document.getElementById('pricePastePane').classList.toggle('hidden', state.ui.priceMode !== 'paste');
+        document.getElementById('priceListPane').classList.toggle('hidden', state.ui.priceMode !== 'list');
+        document.getElementById('priceAddPane').classList.toggle('hidden', state.ui.priceMode !== 'add');
+
+        document.getElementById('pastePaneTitle').textContent = isTefas
+          ? 'TEFAS Toplu Fiyat Yapıştır'
+          : 'BIST & DTM Toplu Fiyat Yapıştır';
+
+        var ta = document.getElementById('bulkPasteTextarea');
+        ta.placeholder = isTefas ? SAMPLE_TEFAS_PASTE : SAMPLE_BIST_PASTE;
+
+        /* Render Quick List Inputs */
+        var items = isTefas ? state.tefas.funds : state.bist.assets;
+        document.getElementById('quickListTitle').textContent = isTefas
+          ? 'TEFAS Hızlı Fiyat Listesi (13)'
+          : 'BIST & DTM Hızlı Fiyat Listesi (9)';
+
+        document.getElementById('quickPriceInputsList').innerHTML = items.map(function (item) {
+          var sub = isTefas ? item.category : item.sector;
+          return '<div class="p-2.5 rounded-xl bg-[#070A11] border border-slate-200/10 flex items-center justify-between gap-3">' +
+            '<div class="min-w-0">' +
+              '<div class="text-xs font-extrabold font-mono-num text-slate-100">' + item.code + '</div>' +
+              '<div class="text-[10px] text-slate-400 truncate">' + sub + '</div>' +
+            '</div>' +
+            '<input type="number" inputmode="decimal" step="0.0001" data-quick-price-code="' + item.code + '" value="' + item.price + '" class="dark-input w-28 px-3 py-1.5 text-right text-xs font-bold font-mono-num" />' +
+          '</div>';
+        }).join('');
+      }
+
+      /* Navigation & Master Render */
+      function setActiveTab(tabName) {
+        var validTabs = ['portfolio', 'analiz', 'dengele', 'fiyat'];
+        if (validTabs.indexOf(tabName) === -1) return;
+        state.ui.activeTab = tabName;
+
+        validTabs.forEach(function (t) {
+          var el = document.getElementById('view-' + t);
+          if (el) {
+            if (t === tabName) {
+              el.classList.remove('hidden');
+              el.classList.remove('view-animate');
+              void el.offsetWidth;
+              el.classList.add('view-animate');
+            } else {
+              el.classList.add('hidden');
+            }
+          }
+        });
+
+        var idx = validTabs.indexOf(tabName);
+        var pill = document.getElementById('dockPill');
+        if (pill) {
+          pill.style.transform = 'translateX(calc(' + (idx * 100) + '% + ' + (idx * 0) + 'px))';
+        }
+
+        document.querySelectorAll('[data-tab]').forEach(function (btn) {
+          var active = btn.getAttribute('data-tab') === tabName;
+          btn.className = 'relative z-10 py-2 flex flex-col items-center justify-center gap-1 text-[11px] font-semibold transition ' +
+            (active ? 'text-sky-300' : 'text-slate-400 hover:text-slate-200');
+        });
+
+        renderCurrentTab();
+      }
+
+      function renderCurrentTab() {
+        renderStrategySelectors();
+        if (state.ui.activeTab === 'portfolio') renderPortfolioView();
+        else if (state.ui.activeTab === 'analiz') renderAnalizView();
+        else if (state.ui.activeTab === 'dengele') renderDengeleView();
+        else if (state.ui.activeTab === 'fiyat') renderFiyatView();
+      }
+
+      /* Modal Helpers */
+      function openModal(id) {
+        var el = document.getElementById(id);
+        if (el) el.classList.add('is-open');
+      }
+
+      function closeAllModals() {
+        document.querySelectorAll('.modal-backdrop').forEach(function (el) {
+          el.classList.remove('is-open');
+        });
+      }
+
+      function openFundModal(code) {
+        var fund = state.tefas.funds.find(function (f) { return f.code === code; });
+        if (!fund) return;
+        state.ui.editingFundCode = code;
+
+        document.getElementById('modalFundCode').textContent = fund.code;
+        document.getElementById('modalFundCat').textContent = fund.category;
+        var dt = new Date(fund.lastUpdated || Date.now()).toLocaleString('tr-TR', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+        document.getElementById('modalFundUpdated').textContent = 'Son güncelleme: ' + dt;
+
+        var al = getFundAlerts(fund);
+        var banner = document.getElementById('modalFundAlertBanner');
+        if (al.hasAny) {
+          var msgs = [];
+          if (al.isSibop) msgs.push('Zirveden -%' + al.drawdownPct.toFixed(1) + ' Sibop düşüş sınırında.');
+          if (al.isStale) msgs.push('Fiyatı 24 saatten uzun süredir güncellenmedi.');
+          if (al.isMissed) msgs.push('Son toplu fiyat listesinde yer almadı.');
+          banner.textContent = msgs.join(' ');
+          banner.classList.remove('hidden');
+        } else {
+          banner.classList.add('hidden');
+        }
+
+        document.getElementById('editFundQty').value = fund.qty;
+        document.getElementById('editFundAvg').value = fund.avgCost;
+        document.getElementById('editFundPrice').value = fund.price;
+        document.getElementById('editFundPeak').value = fund.peakPrice;
+        openModal('fundDetailModal');
+      }
+
+      function openAlertsDrawer() {
+        var listEl = document.getElementById('alertsDrawerList');
+        var rows = [];
+        state.tefas.funds.forEach(function (f) {
+          var al = getFundAlerts(f);
+          if (!al.hasAny) return;
+          var reasons = [];
+          if (al.isSibop) reasons.push('Zirveden -%' + al.drawdownPct.toFixed(1) + ' Sibop');
+          if (al.isStale) reasons.push('24+ saattir güncellenmedi');
+          if (al.isMissed) reasons.push('Son listede yoktu');
+          rows.push(
+            '<div class="p-3 rounded-xl bg-[#070A11] border border-rose-500/25 flex items-center justify-between">' +
+              '<div>' +
+                '<div class="text-xs font-extrabold font-mono-num text-slate-100">' + f.code + ' <span class="text-[10px] font-normal text-slate-400">(' + f.category + ')</span></div>' +
+                '<div class="text-[11px] text-rose-300 mt-0.5">' + reasons.join(' · ') + '</div>' +
+              '</div>' +
+              '<span class="text-xs font-mono-num font-bold text-slate-200">' + fmtPrice(f.price) + '</span>' +
+            '</div>'
+          );
+        });
+        listEl.innerHTML = rows.length > 0 ? rows.join('') : '<div class="text-xs text-slate-400 text-center py-4">Aktif uyarı bulunmuyor.</div>';
+        openModal('alertsDrawerModal');
+      }
+
+      /* Global Event Delegation (Guaranteed Mobile Touch + Desktop Click) */
+      document.addEventListener('click', function (e) {
+        try {
+          /* Close modal when clicking dark backdrop directly */
+          if (e.target && e.target.getAttribute && e.target.getAttribute('data-action') === 'close-backdrop') {
+            closeAllModals();
+            return;
+          }
+
+          /* 1. Bottom Navigation Tab */
+          var tabBtn = e.target.closest('[data-tab]');
+          if (tabBtn) {
+            setActiveTab(tabBtn.getAttribute('data-tab'));
+            return;
+          }
+
+          /* 2. Strategy Profile Selector */
+          var stratBtn = e.target.closest('[data-strategy]');
+          if (stratBtn) {
+            var sKey = stratBtn.getAttribute('data-strategy');
+            if (STRATEGIES[sKey]) {
+              state.tefas.strategy = sKey;
+              saveAll();
+              renderCurrentTab();
+              showToast('Strateji profili: ' + STRATEGIES[sKey].label);
+            }
+            return;
+          }
+
+          /* 3. Category Filter Chip */
+          var catBtn = e.target.closest('[data-cat]');
+          if (catBtn) {
+            state.ui.activeCategory = catBtn.getAttribute('data-cat');
+            renderPortfolioView();
+            return;
+          }
+
+          /* 4. Rebalance Universe Switcher */
+          var rebModeBtn = e.target.closest('[data-rebalance-mode]');
+          if (rebModeBtn) {
+            state.ui.rebalanceMode = rebModeBtn.getAttribute('data-rebalance-mode');
+            renderDengeleView();
+            return;
+          }
+
+          /* 5. Price Universe Switcher */
+          var priceUnivBtn = e.target.closest('[data-price-universe]');
+          if (priceUnivBtn) {
+            state.ui.priceUniverse = priceUnivBtn.getAttribute('data-price-universe');
+            document.getElementById('pasteResultFeedback').classList.add('hidden');
+            renderFiyatView();
+            return;
+          }
+
+          /* 6. Price Mode Switcher */
+          var priceModeBtn = e.target.closest('[data-price-mode]');
+          if (priceModeBtn) {
+            state.ui.priceMode = priceModeBtn.getAttribute('data-price-mode');
+            renderFiyatView();
+            return;
+          }
+
+          /* 7. Explicit [data-action] Buttons & Cards */
+          var actionEl = e.target.closest('[data-action]');
+          if (!actionEl) return;
+          var action = actionEl.getAttribute('data-action');
+
+          if (action === 'close-modals') {
+            closeAllModals();
+            return;
+          }
+
+          if (action === 'realize-profit') {
+            e.stopPropagation();
+            var rCode = actionEl.getAttribute('data-code');
+            var rFund = state.tefas.funds.find(function (f) { return f.code === rCode; });
+            if (!rFund) return;
+            var profit = (rFund.price - rFund.avgCost) * rFund.qty;
+            var unitsToSell = profit > 0 ? Math.floor(profit / rFund.price) : 0;
+            if (unitsToSell < 1 || unitsToSell >= rFund.qty) {
+              showToast('Realize edilecek en az 1 tam adet kâr bulunmuyor.', true);
+              return;
+            }
+            var realizedCash = unitsToSell * rFund.price;
+            rFund.qty = Number((rFund.qty - unitsToSell).toFixed(6));
+            rFund.avgCost = rFund.price;
+            rFund.peakPrice = rFund.price;
+            state.tefas.realizedPool += realizedCash;
+            state.tefas.realizedLogs.push({
+              code: rFund.code,
+              units: unitsToSell,
+              price: rFund.price,
+              amount: realizedCash,
+              ts: Date.now()
+            });
+            recordSnapshot();
+            saveAll();
+            renderPortfolioView();
+            showToast(rFund.code + ': +' + unitsToSell + ' adet (' + fmtTRY(realizedCash) + ') kasaya aktarıldı.');
+            return;
+          }
+
+          if (action === 'open-fund-modal') {
+            openFundModal(actionEl.getAttribute('data-code'));
+            return;
+          }
+
+          if (action === 'save-fund-edit') {
+            var eFund = state.tefas.funds.find(function (f) { return f.code === state.ui.editingFundCode; });
+            if (!eFund) return;
+            var nQty = parseNum(document.getElementById('editFundQty').value);
+            var nAvg = parseNum(document.getElementById('editFundAvg').value);
+            var nPrice = parseNum(document.getElementById('editFundPrice').value);
+            var nPeak = parseNum(document.getElementById('editFundPeak').value);
+            if (!(nQty > 0) || !(nAvg > 0) || !(nPrice > 0)) {
+              showToast('Lütfen geçerli pozitif değerler girin.', true);
+              return;
+            }
+            eFund.qty = nQty;
+            eFund.avgCost = nAvg;
+            eFund.price = nPrice;
+            eFund.peakPrice = Math.max(nPrice, nAvg, isFinite(nPeak) ? nPeak : nPrice);
+            eFund.lastUpdated = Date.now();
+            eFund.missedInLastBatch = false;
+            recordSnapshot();
+            saveAll();
+            closeAllModals();
+            renderCurrentTab();
+            showToast(eFund.code + ' güncellendi.');
+            return;
+          }
+
+          if (action === 'delete-fund') {
+            var dCode = state.ui.editingFundCode;
+            if (state.tefas.funds.length <= 1) {
+              showToast('Portföyde en az 1 fon kalmalıdır.', true);
+              return;
+            }
+            state.tefas.funds = state.tefas.funds.filter(function (f) { return f.code !== dCode; });
+            recordSnapshot();
+            saveAll();
+            closeAllModals();
+            renderCurrentTab();
+            showToast(dCode + ' portföyden kaldırıldı.');
+            return;
+          }
+
+          if (action === 'open-alerts-drawer') {
+            openAlertsDrawer();
+            return;
+          }
+
+          if (action === 'go-update-prices') {
+            closeAllModals();
+            state.ui.priceUniverse = 'tefas';
+            state.ui.priceMode = 'paste';
+            setActiveTab('fiyat');
+            return;
+          }
+
+          if (action === 'open-pool-modal') {
+            document.getElementById('poolInputVal').value = state.tefas.realizedPool.toFixed(2);
+            openModal('poolModal');
+            return;
+          }
+
+          if (action === 'save-pool') {
+            var newPool = Math.max(0, parseNum(document.getElementById('poolInputVal').value) || 0);
+            state.tefas.realizedPool = newPool;
+            recordSnapshot();
+            saveAll();
+            closeAllModals();
+            renderCurrentTab();
+            showToast('Kasa bakiyesi güncellendi.');
+            return;
+          }
+
+          if (action === 'reset-pool') {
+            state.tefas.realizedPool = 0;
+            recordSnapshot();
+            saveAll();
+            closeAllModals();
+            renderCurrentTab();
+            showToast('Kasa bakiyesi sıfırlandı.');
+            return;
+          }
+
+          if (action === 'clear-realized-logs') {
+            state.tefas.realizedLogs = [];
+            saveAll();
+            renderAnalizView();
+            showToast('Realizasyon geçmişi temizlendi.');
+            return;
+          }
+
+          if (action === 'set-tefas-budget') {
+            document.getElementById('tefasBudgetInput').value = actionEl.getAttribute('data-amount');
+            renderTefasRebalance();
+            return;
+          }
+
+          if (action === 'apply-tefas-rebalance') {
+            var tPlan = state._lastTefasPlan || computeTefasPlan();
+            var buys = tPlan.items.filter(function (it) { return it.buyUnits > 0; });
+            if (buys.length === 0) {
+              showToast('Uygulanacak en az 100 TL fon alımı bulunmuyor.', true);
+              return;
+            }
+            buys.forEach(function (it) {
+              var f = it.fund;
+              var oldTotalCost = f.qty * f.avgCost;
+              var newTotalQty = f.qty + it.buyUnits;
+              f.avgCost = (oldTotalCost + it.buyCost) / newTotalQty;
+              f.qty = newTotalQty;
+              f.peakPrice = Math.max(f.peakPrice, f.price);
+            });
+            recordSnapshot();
+            saveAll();
+            renderTefasRebalance();
+            showToast(buys.length + ' TEFAS fonu portföye işlendi (' + fmtTRY(tPlan.actualSpent) + ').');
+            return;
+          }
+
+          if (action === 'toggle-bist-weights') {
+            state.ui.bistWeightsOpen = !state.ui.bistWeightsOpen;
+            renderBistRebalance();
+            return;
+          }
+
+          if (action === 'reset-bist-weights') {
+            state.bist.assets.forEach(function (a) {
+              var def = DEFAULT_BIST_ASSETS.find(function (d) { return d.code === a.code; });
+              if (def) a.targetPct = def.targetPct;
+            });
+            saveAll();
+            renderBistRebalance();
+            showToast('BIST & DTM hedef yüzdeleri sıfırlandı.');
+            return;
+          }
+
+          if (action === 'step-bist-lot') {
+            var bCode = actionEl.getAttribute('data-code');
+            var delta = parseInt(actionEl.getAttribute('data-delta'), 10) || 0;
+            var bAsset = state.bist.assets.find(function (a) { return a.code === bCode; });
+            if (bAsset) {
+              bAsset.qty = Math.max(0, (bAsset.qty || 0) + delta);
+              saveAll();
+              renderBistRebalance();
+            }
+            return;
+          }
+
+          if (action === 'set-bist-budget') {
+            document.getElementById('bistBudgetInput').value = actionEl.getAttribute('data-amount');
+            renderBistRebalance();
+            return;
+          }
+
+          if (action === 'apply-bist-rebalance') {
+            var bPlan = state._lastBistPlan || computeBistPlan();
+            var bBuys = bPlan.items.filter(function (it) { return it.buyLots > 0; });
+            if (bBuys.length === 0) {
+              showToast('Uygulanacak lot alımı bulunmuyor.', true);
+              return;
+            }
+            bBuys.forEach(function (it) {
+              it.asset.qty += it.buyLots;
+            });
+            saveAll();
+            renderBistRebalance();
+            showToast(bBuys.length + ' BIST/DTM varlığının lotları güncellendi.');
+            return;
+          }
+
+          if (action === 'fill-sample-paste') {
+            document.getElementById('bulkPasteTextarea').value =
+              state.ui.priceUniverse === 'tefas' ? SAMPLE_TEFAS_PASTE : SAMPLE_BIST_PASTE;
+            showToast('Örnek fiyat listesi dolduruldu.');
+            return;
+          }
+
+          if (action === 'process-bulk-paste') {
+            var rawText = document.getElementById('bulkPasteTextarea').value || '';
+            var lines = rawText.split(/\r?\n/);
+            var parsedMap = {};
+            lines.forEach(function (line) {
+              var m = line.trim().match(/^([A-Za-zÇĞİÖŞÜçğıöşü0-9]{2,6})[\s:=\-\t₺TLtl]+([0-9.,]+)/);
+              if (m) {
+                var c = m[1].toUpperCase();
+                var p = parseNum(m[2]);
+                if (p > 0) parsedMap[c] = p;
+              }
+            });
+
+            var codesFound = Object.keys(parsedMap);
+            if (codesFound.length === 0) {
+              showToast('Geçerli "KOD FİYAT" satırı bulunamadı.', true);
+              return;
+            }
+
+            var updatedCount = 0;
+            var missedCodes = [];
+            var nowTs = Date.now();
+
+            if (state.ui.priceUniverse === 'tefas') {
+              state.tefas.funds.forEach(function (f) {
+                if (parsedMap[f.code] != null) {
+                  f.price = parsedMap[f.code];
+                  f.peakPrice = Math.max(f.peakPrice || 0, f.price);
+                  f.lastUpdated = nowTs;
+                  f.missedInLastBatch = false;
+                  updatedCount++;
+                } else {
+                  f.missedInLastBatch = true;
+                  missedCodes.push(f.code);
+                }
+              });
+              recordSnapshot();
+            } else {
+              state.bist.assets.forEach(function (a) {
+                if (parsedMap[a.code] != null) {
+                  a.price = parsedMap[a.code];
+                  updatedCount++;
+                } else {
+                  missedCodes.push(a.code);
+                }
+              });
+            }
+
+            saveAll();
+            var fbEl = document.getElementById('pasteResultFeedback');
+            fbEl.innerHTML = '<strong class="text-emerald-400">' + updatedCount + ' varlık güncellendi.</strong>' +
+              (missedCodes.length > 0 ? '<div class="text-rose-300 mt-1">Listede olmayanlar: ' + missedCodes.join(', ') + '</div>' : '');
+            fbEl.classList.remove('hidden');
+            showToast(updatedCount + ' fiyat başarıyla güncellendi.');
+            return;
+          }
+
+          if (action === 'save-quick-list') {
+            var inputs = document.querySelectorAll('[data-quick-price-code]');
+            var count = 0;
+            var now = Date.now();
+            inputs.forEach(function (inp) {
+              var c = inp.getAttribute('data-quick-price-code');
+              var val = parseNum(inp.value);
+              if (!(val > 0)) return;
+              if (state.ui.priceUniverse === 'tefas') {
+                var f = state.tefas.funds.find(function (x) { return x.code === c; });
+                if (f) {
+                  f.price = val;
+                  f.peakPrice = Math.max(f.peakPrice || 0, val);
+                  f.lastUpdated = now;
+                  f.missedInLastBatch = false;
+                  count++;
+                }
+              } else {
+                var a = state.bist.assets.find(function (x) { return x.code === c; });
+                if (a) {
+                  a.price = val;
+                  count++;
+                }
+              }
+            });
+            if (state.ui.priceUniverse === 'tefas') recordSnapshot();
+            saveAll();
+            showToast(count + ' varlık fiyatı kaydedildi.');
+            return;
+          }
+
+          if (action === 'submit-new-fund') {
+            var code = String(document.getElementById('newFundCode').value || '').toUpperCase().trim();
+            var cat = document.getElementById('newFundCat').value;
+            var qty = parseNum(document.getElementById('newFundQty').value);
+            var avg = parseNum(document.getElementById('newFundAvg').value);
+            var price = parseNum(document.getElementById('newFundPrice').value);
+
+            if (!code || code.length < 2 || !(qty > 0) || !(avg > 0) || !(price > 0)) {
+              showToast('Lütfen tüm alanları geçerli değerlerle doldurun.', true);
+              return;
+            }
+
+            var existing = state.tefas.funds.find(function (f) { return f.code === code; });
+            if (existing) {
+              var totQty = existing.qty + qty;
+              existing.avgCost = ((existing.qty * existing.avgCost) + (qty * avg)) / totQty;
+              existing.qty = totQty;
+              existing.price = price;
+              existing.category = cat;
+              existing.peakPrice = Math.max(existing.peakPrice || 0, price, avg);
+              existing.lastUpdated = Date.now();
+              existing.missedInLastBatch = false;
+            } else {
+              state.tefas.funds.push({
+                code: code,
+                category: cat,
+                price: price,
+                qty: qty,
+                avgCost: avg,
+                peakPrice: Math.max(price, avg),
+                lastUpdated: Date.now(),
+                missedInLastBatch: false
+              });
+            }
+
+            document.getElementById('newFundCode').value = '';
+            document.getElementById('newFundQty').value = '';
+            document.getElementById('newFundAvg').value = '';
+            document.getElementById('newFundPrice').value = '';
+
+            recordSnapshot();
+            saveAll();
+            showToast(code + ' portföye eklendi.');
+            setActiveTab('portfolio');
+            return;
+          }
+
+          if (action === 'open-backup-modal') {
+            document.getElementById('restoreJsonArea').value = '';
+            openModal('backupModal');
+            return;
+          }
+
+          if (action === 'copy-backup-json') {
+            var payload = JSON.stringify({ tefas: state.tefas, bist: state.bist }, null, 2);
+            var temp = document.createElement('textarea');
+            temp.value = payload;
+            document.body.appendChild(temp);
+            temp.select();
+            document.execCommand('copy');
+            document.body.removeChild(temp);
+            showToast('Yedek JSON panoya kopyalandı.');
+            return;
+          }
+
+          if (action === 'restore-backup-json') {
+            var txt = document.getElementById('restoreJsonArea').value.trim();
+            if (!txt) {
+              showToast('Lütfen önce JSON metnini yapıştırın.', true);
+              return;
+            }
+            var obj = JSON.parse(txt);
+            if (obj.tefas && Array.isArray(obj.tefas.funds)) {
+              state.tefas = obj.tefas;
+            } else if (Array.isArray(obj.funds)) {
+              state.tefas = obj;
+            } else {
+              showToast('Geçersiz JSON yedek formatı.', true);
+              return;
+            }
+            if (obj.bist && Array.isArray(obj.bist.assets)) {
+              state.bist = obj.bist;
+            }
+            saveAll();
+            closeAllModals();
+            renderCurrentTab();
+            showToast('Yedek başarıyla geri yüklendi.');
+            return;
+          }
+
+          if (action === 'reset-defaults') {
+            state.tefas = createDefaultTefasState();
+            state.bist = createDefaultBistState();
+            saveAll();
+            closeAllModals();
+            renderCurrentTab();
+            showToast('Varsayılan portföy verilerine dönüldü.');
+            return;
+          }
+        } catch (err) {
+          showToast('İşlem sırasında bir hata oluştu.', true);
+        }
+      });
+
+      /* Live Input Listeners */
+      document.addEventListener('input', function (e) {
+        var t = e.target;
+        if (!t) return;
+        if (t.id === 'tefasBudgetInput') {
+          renderTefasRebalance();
+          return;
+        }
+        if (t.id === 'bistBudgetInput') {
+          renderBistRebalance();
+          return;
+        }
+        if (t.hasAttribute('data-bist-lot-input')) {
+          var code = t.getAttribute('data-bist-lot-input');
+          var asset = state.bist.assets.find(function (a) { return a.code === code; });
+          if (asset) {
+            asset.qty = Math.max(0, Math.floor(Number(t.value) || 0));
+            saveAll();
+            renderBistRebalance();
+          }
+          return;
+        }
+        if (t.hasAttribute('data-bist-weight-input')) {
+          var wCode = t.getAttribute('data-bist-weight-input');
+          var wAsset = state.bist.assets.find(function (a) { return a.code === wCode; });
+          if (wAsset) {
+            wAsset.targetPct = Math.max(0, Math.min(100, Number(t.value) || 0));
+            saveAll();
+            renderBistRebalance();
+          }
+        }
+      });
+
+      /* 3D Hero Card Interactive Tilt */
+      function initHeroTilt() {
+        var card = document.getElementById('heroCard');
+        if (!card) return;
+        card.addEventListener('pointermove', function (e) {
+          var rect = card.getBoundingClientRect();
+          var x = (e.clientX - rect.left) / rect.width;
+          var y = (e.clientY - rect.top) / rect.height;
+          var rotY = (x - 0.5) * 6;
+          var rotX = (0.5 - y) * 6;
+          card.style.setProperty('--mx', (x * 100).toFixed(1) + '%');
+          card.style.setProperty('--my', (y * 100).toFixed(1) + '%');
+          card.style.transform = 'perspective(700px) rotateX(' + rotX.toFixed(2) + 'deg) rotateY(' + rotY.toFixed(2) + 'deg)';
+        });
+        card.addEventListener('pointerleave', function () {
+          card.style.transform = 'perspective(700px) rotateX(0deg) rotateY(0deg)';
+        });
+      }
+
+      /* Bootstrap */
+      safeLoad();
+      initHeroTilt();
+      setActiveTab('portfolio');
+    })();
+  </script>
+</body>
+</html>
