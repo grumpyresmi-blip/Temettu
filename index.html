@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Temettü Defterim</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;800&family=Space+Grotesk:wght@500;700&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:#f4f4fa;--card:#fff;--soft:#ececf6;--text:#17172b;--mute:#6c6c86;--green:#0a8f63;--red:#d23f57;--acc:#4f46e5}
 @media(prefers-color-scheme:dark){:root{--bg:#10101c;--card:#1a1a2b;--soft:#272740;--text:#eeeefa;--mute:#9a9ab8;--green:#3fd19b;--red:#ff7088;--acc:#7c74ff}}
@@ -60,6 +60,30 @@ button:focus-visible{outline:2px solid #fff}
 nav button{display:flex;flex-direction:column;align-items:center;gap:3px;border:0}
 nav svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;animation:none!important}
 nav button.on svg{transform:translateY(-1px) scale(1.12)}
+
+body{position:relative}
+body::before{content:"";position:fixed;inset:-10%;z-index:-2;background:
+  radial-gradient(650px 420px at 15% -60px,#5a3fff55,transparent 60%),
+  radial-gradient(500px 380px at 100% 15%,#1fd8a855,transparent 60%),var(--bg)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.05;mix-blend-mode:overlay;
+  background-image:url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2"/></filter><rect width="100%25" height="100%25" filter="url(%23n)"/></svg>')}
+h1{font-family:"Space Grotesk",Manrope,sans-serif}
+.card{position:relative;backdrop-filter:blur(2px)}
+.card::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(160deg,#ffffff2a,transparent 40%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+h2{font-size:.72rem;text-transform:uppercase;letter-spacing:.09em;color:var(--mute);font-weight:700}
+.row b,.row>:last-child b,#big{font-family:"Space Grotesk",Manrope,sans-serif;font-weight:700}
+.hero{isolation:isolate}
+.hero::before{content:"";position:absolute;inset:-40% -10% auto auto;width:220px;height:220px;border-radius:50%;background:#fff3;filter:blur(40px);z-index:-1;animation:drift 9s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(-30px,30px) scale(1.15)}}
+nav button svg{transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+nav button.on svg{animation:navpop .5s cubic-bezier(.34,1.56,.64,1)}
+@keyframes navpop{0%{transform:scale(1)}40%{transform:scale(1.35) translateY(-3px)}100%{transform:scale(1.12) translateY(-1px)}}
+.buy,.sell,.div{position:relative;padding-left:26px}
+.buy::before,.sell::before,.div::before{content:"";position:absolute;left:11px;top:50%;width:6px;height:6px;border-radius:50%;transform:translateY(-50%);background:currentColor;box-shadow:0 0 8px currentColor;animation:dot 2s ease-in-out infinite}
+@keyframes dot{50%{opacity:.4}}
+.enter svg circle,.enter svg path[stroke-dasharray]{animation:draw 1.1s cubic-bezier(.2,.8,.2,1) both}
+@keyframes draw{from{stroke-dashoffset:100}}
+@media(prefers-reduced-motion:reduce){.hero::before,.buy::before,.sell::before,.div::before{animation:none}}
 </style></head><body>
 <h1>Temettü Defterim</h1><small id="info"></small>
 <main id="view"></main>
@@ -146,11 +170,15 @@ function apply(){
 
 const views={
 "Özet"(){
-  const total=sum(S.assets,value),yearly=sum(S.assets,annual),cost=sum(S.assets,a=>a.qty*a.avgCost*(a.market==="US"?a.avgFx||S.usdTry:1)),pl=total-cost,m=yearly/12;
+  const total=sum(S.assets,value),yearly=sum(S.assets,annual),m=yearly/12;
+  const r=returnBreakdown(),withPct=r.cost?r.withDiv/r.cost*100:0,exPct=r.cost?r.exDiv/r.cost*100:0;
   const quick=card("Ne kadar yatıracaksın?",`<input id="amt" inputmode="decimal" placeholder="Örn: 3000" value="${S.budget||""}" style="width:100%;font-size:18px"><div class="acts"><button class="${S.budget&&(S.usShare??50)===50?"sel":""}" onclick="suggest(50)">İkisine böl</button><button class="${S.budget&&S.usShare===0?"sel":""}" onclick="suggest(0)">Sadece BIST</button><button class="${S.budget&&S.usShare===100?"sel":""}" onclick="suggest(100)">Sadece ABD</button></div>`)+(S.budget?buyPlan()||card("Öneri","<small>Önce Portföy sekmesinden hedef portföyünü yükle.</small>"):"");
-  return `<div class="card hero">Aylık ortalama temettü (tahmini, brüt)<b id="big" data-v="${m}">${money(m)}</b>Yılda ${money(yearly)} · verim %${(total?yearly/total*100:0).toFixed(2)}`+(S.goal?`<div class="bar" style="background:#ffffff30;margin-top:14px"><i style="width:${Math.min(100,m/S.goal*100)}%;background:#fff"></i></div><small style="color:#ddd">Hedefin %${(m/S.goal*100).toFixed(1)}</small>`:"")+`</div>`
+  return `<div class="card hero">Portföyüm<b id="big" data-v="${total}">${money(total)}</b>`
+  +(r.cost?`<span class="${withPct<0?"neg":"pos"}" style="background:#ffffff26;padding:4px 10px;border-radius:99px;font-weight:700">${withPct>=0?"▲":"▼"} %${Math.abs(withPct).toFixed(1)}</span> <small style="color:#ddd">temettü dahil toplam getiri</small>`:"<small style=\"color:#ddd\">Maliyet girilince getirin burada görünür.</small>")
+  +`</div>`
+  +card("Toplam getiri",row("Temettüler hariç",r.cost?pct(exPct):"-")+row("Temettüler dahil",r.cost?pct(withPct):"-")+row("<small>Alınan temettü</small>",`<small>${money(r.div)}</small>`))
+  +card("Temettü gelirim",row("Aylık ortalama",`<b>${money(m)}</b>`)+row("Yıllık",money(yearly))+row("Verim",`%${(total?yearly/total*100:0).toFixed(2)}`)+(S.goal?`<div class="bar" style="margin-top:4px"><i style="width:${Math.min(100,m/S.goal*100)}%"></i></div><small>Hedefin %${(m/S.goal*100).toFixed(1)}</small>`:""))
   +quick
-  +card("Portföyüm",row("Değer",`<b>${money(total)}</b>`)+row("Kâr / zarar",`<span class="${pl<0?"neg":"pos"}">${money(pl)}</span>`))
   +card("Hedefim",(S.goal?row("Aylık hedef",money(S.goal))+row("<span>Tahmini süre</span>",`<span>${eta()}</span>`):"<small>Aylık temettü hedefini gir.</small>")+`<div class="acts"><button onclick="ask('Aylık hedef',[['g','Ayda kaç ₺?',S.goal||'']],x=>{S.goal=num(x.g)})">Hedefi ${S.goal?"değiştir":"belirle"}</button></div>`);
 },
 "Portföy"(){
@@ -165,13 +193,10 @@ const views={
 "Temettü"(){
   const now=new Date(),tl=d=>d.amount*(d.market==="US"?d.fx||S.usdTry:1);
   const months=[...Array(12)].map((_,i)=>new Date(now.getFullYear(),now.getMonth()+i,1));
-  const cal=months.map(d=>{const l=[];S.assets.filter(a=>a.qty>0).forEach(a=>(feed?.data[a.symbol+":"+a.market]?.divs||[]).forEach(([date,dps])=>{if(+date.slice(5,7)===d.getMonth()+1)l.push({s:a.symbol,v:dps*a.qty*rate(a.market)})}));
-    return l.length?row(`<b>${d.toLocaleDateString("tr-TR",{month:"long",year:"numeric"})}</b><br><small>${[...new Set(l.map(x=>x.s))].join(", ")}</small>`,"≈ "+money(sum(l,x=>x.v))):""}).join("");
   const past=[...Array(12)].map((_,i)=>{const d=new Date(now.getFullYear(),now.getMonth()-i,1),k=d.toLocaleDateString("sv-SE").slice(0,7);return[d,sum(S.dividends.filter(x=>x.date.startsWith(k)),tl)]});
   const max=Math.max(1,...past.map(p=>p[1]));
   const fc=months.map(d=>[d.toLocaleDateString("tr-TR",{month:"short"}),sum(S.assets,a=>sum((feed?.data[a.symbol+":"+a.market]?.divs||[]).filter(x=>+x[0].slice(5,7)===d.getMonth()+1),x=>x[1]*a.qty*rate(a.market)))]);
-  return card("Önümüzdeki 12 ay",columns(fc))+card("Aldığım temettü",row("Toplam",`<b class="pos">${money(sum(S.dividends,tl))}</b>`)+past.filter(p=>p[1]).map(([d,v])=>row(d.toLocaleDateString("tr-TR",{month:"long",year:"numeric"}),money(v))+bar(v/max*100)).join(""))
-  +card("Beklenen (tahmini, brüt)",cal||"<small>Otomatik veri gelince görünür.</small>");
+  return reportCard()+card("Sıradaki ödemeler (tahmini, brüt)",nextPayouts())+card("Önümüzdeki 12 ay",columns(fc))+card("Aldığım temettü",row("Toplam",`<b class="pos">${money(sum(S.dividends,tl))}</b>`)+past.filter(p=>p[1]).map(([d,v])=>row(d.toLocaleDateString("tr-TR",{month:"long",year:"numeric"}),money(v))+bar(v/max*100)).join(""));
 },
 "Geçmiş"(){
   const l=[...S.txs,...S.dividends].sort((a,b)=>b.date.localeCompare(a.date)||stamp(b)-stamp(a));
@@ -225,20 +250,87 @@ function eta(){
   let v=total,n=0;while(v*y/12<S.goal&&n<600){v+=B+v*y/12;n++}
   return n<600?`Bu bütçe ve %${(y*100).toFixed(1)} verimle yaklaşık <b>${(n/12).toFixed(1)} yıl</b>.<br><small>Temettüler yeniden yatırılır. Fiyat, kur ve enflasyon değişimi hesaba katılmaz.</small>`:"Bu bütçeyle 50 yılı aşıyor.";
 }
+function streak(f){
+  if(!f?.years)return null;
+  const cy=new Date().getFullYear(),ys=Object.keys(f.years).map(Number).filter(y=>y<cy&&y>=f.first).sort((a,b)=>a-b);
+  if(ys.length<2)return null;
+  let s=0;for(let i=ys.length-1;i>0;i--){if(f.years[ys[i]]>f.years[ys[i-1]])s++;else break}
+  return s;
+}
+function fxReturn(a){return a.market==="US"?(a.price*S.usdTry/((a.avgCost||1)*(a.avgFx||S.usdTry))-1)*100:a.avgCost?(a.price/a.avgCost-1)*100:0}
+function performers(){
+  const l=S.assets.filter(a=>a.qty>0&&a.avgCost>0).map(a=>({a,p:fxReturn(a)}));
+  if(l.length<2)return"<small>Karşılaştırmak için en az 2 alınmış hisse gerek.</small>";
+  l.sort((x,y)=>y.p-x.p);
+  const best=l[0],worst=l[l.length-1];
+  return row("🏆 En iyi",`<b>${best.a.symbol}</b> <span class="pos">%${best.p.toFixed(1)}</span>`)+row("📉 En kötü",`<b>${worst.a.symbol}</b> <span class="${worst.p<0?"neg":"pos"}">%${worst.p.toFixed(1)}</span>`);
+}
+function nextPayouts(){
+  const now=new Date(),list=[];
+  S.assets.filter(a=>a.qty>0).forEach(a=>{
+    (feed?.data[a.symbol+":"+a.market]?.divs||[]).forEach(([date])=>{
+      const [,mo,da]=date.split("-");let d=new Date(now.getFullYear(),+mo-1,+da);
+      if(d<now)d=new Date(now.getFullYear()+1,+mo-1,+da);
+      const f=feed.data[a.symbol+":"+a.market],dps=f.divs.find(x=>x[0]===date)[1];
+      list.push({sym:a.symbol,d,amt:dps*a.qty*rate(a.market)});
+    });
+  });
+  const seen=new Set();
+  const uniq=list.sort((x,y)=>x.d-y.d).filter(x=>{const k=x.sym+x.d.getMonth();if(seen.has(k))return false;seen.add(k);return true}).slice(0,5);
+  if(!uniq.length)return"<small>Otomatik veri gelince burada görünür.</small>";
+  return uniq.map(x=>{const days=Math.round((x.d-now)/864e5);return row(`<b>${x.sym}</b> <small>${x.d.toLocaleDateString("tr-TR",{day:"numeric",month:"long"})}</small>`,`${days<=0?"bugün":days+" gün"} · ≈${money(x.amt)}`)}).join("")+'<small>Tahmini tarih, geçen yılın hak kullanım gününe göre hesaplanır.</small>';
+}
 views["Analiz"]=()=>{
   const held=S.assets.filter(a=>a.qty>0).sort((a,b)=>value(b)-value(a)),year=new Date().getFullYear();
-  const per=S.assets.map(a=>{
-    const f=feed?.data[a.symbol+":"+a.market],cur=a.market,h=f?.years||{};
+  const fx=[["TL hisseler",sum(S.assets.filter(a=>a.market==="BIST"),value)],["ABD hisseleri",sum(S.assets.filter(a=>a.market==="US"),value)]].filter(x=>x[1]>0);
+  const per=held.map(a=>{
+    const f=feed?.data[a.symbol+":"+a.market],cur=a.market,h=f?.years||{},s=streak(f);
     const yoc=a.avgCost&&a.price?num(a.divVal)*a.price/a.avgCost:0;
-    const end=h[year-1],start=h[year-4],g=end&&start&&year-4>f.first?(Math.pow(end/start,1/3)-1)*100:null;
+    const end=h[year-1],start=h[year-4],g=end&&start&&year-4>f?.first?(Math.pow(end/start,1/3)-1)*100:null;
     const last=f?.divs?.[f.divs.length-1];
-    return card(a.symbol,row("Temettü verimi",`%${num(a.divVal).toFixed(2)}`)+row("Maliyete göre verim",yoc?`%${yoc.toFixed(2)}`:"-")+row("3 yıllık temettü büyümesi (yıllık)",g===null?"yeterli veri yok":`<span class="${g<0?"neg":"pos"}">%${g.toFixed(1)}</span>`)+row("Son 1 yılda ödeme sayısı",f?f.divs.length:"-")+row("Son hak kullanım",last?`${last[0]} · ${money(last[1],cur)}`:"-")+Object.keys(h).filter(k=>k>=year-5).map(k=>row(`<small>${k}${+k===year?" (devam ediyor)":""} hisse başı</small>`,money(h[k],cur))).join(""));
+    const badge=s===null?"":s>0?`<span class="pos">${s} yıl üst üste artırdı</span>`:`<span class="neg">son yıl artış yok</span>`;
+    return card(a.symbol,row("Temettü verimi",`%${num(a.divVal).toFixed(2)}`)+row("Maliyete göre verim",yoc?`%${yoc.toFixed(2)}`:"-")+row("3 yıllık büyüme (yıllık ort.)",g===null?"yeterli veri yok":`<span class="${g<0?"neg":"pos"}">%${g.toFixed(1)}</span>`)+(badge?row("Artış geçmişi",badge):"")
+      +`<details><summary><small>Yıl yıl temettü (hisse başı)</small></summary>`+Object.keys(h).filter(k=>k>=year-5).map(k=>row(`<small>${k}${+k===year?" (devam ediyor)":""}</small>`,money(h[k],cur))).join("")+(last?row("<small>Son hak kullanım</small>",`<small>${last[0]} · ${money(last[1],cur)}</small>`):"")+`</details>`);
   }).join("");
-  return card("Dağılım",donut(held.map(a=>[a.symbol,value(a)])))+card("Temettü kimden geliyor?",donut(held.filter(a=>annual(a)>0).map(a=>[a.symbol,annual(a)])))+card("Portföy değeri",line())+per;
+  return card("Dağılım",donut(held.map(a=>[a.symbol,value(a)])))+card("Döviz dağılımı",donut(fx))+card("En iyi / en kötü",performers())+card("Temettü kimden geliyor?",donut(held.filter(a=>annual(a)>0).map(a=>[a.symbol,annual(a)])))+card("Portföy değeri",line())+per;
 };
 const ORDER=["Özet","Portföy","Analiz","Temettü","Geçmiş"];
 function snapshot(){const t=Math.round(sum(S.assets,value)),d=today();if(t>0&&feed){S.hist=(S.hist||[]).filter(x=>x[0]!==d).concat([[d,t]]).slice(-730);save()}}
 function suggest(us){const n=num($("amt").value);if(!(n>0))return alert("Tutarı yaz");S.budget=n;S.usShare=us;save();render()}
+const pct=n=>`<span class="${n<0?"neg":"pos"}">%${n.toFixed(2)}</span>`;
+const costTL=()=>sum(S.assets,a=>a.qty*a.avgCost*(a.market==="US"?a.avgFx||S.usdTry:1));
+function returnBreakdown(){
+  const cost=costTL();
+  let priceEff=0,fxEff=0;
+  S.assets.forEach(a=>{
+    if(a.market==="US"&&a.qty>0){const af=a.avgFx||S.usdTry;priceEff+=a.qty*(a.price-a.avgCost)*af;fxEff+=a.qty*a.price*(S.usdTry-af)}
+    else priceEff+=a.qty*(a.price-a.avgCost);
+  });
+  const div=sum(S.dividends,d=>d.amount*(d.market==="US"?d.fx||S.usdTry:1)),sold=sum(S.txs,t=>(t.profit||0)*rate(t.market));
+  const exDiv=priceEff+fxEff+sold,withDiv=exDiv+div;
+  return{cost,priceEff,fxEff,sold,div,exDiv,withDiv};
+}
+function totalReturn(){
+  const{cost,priceEff,fxEff,sold,div,exDiv,withDiv}=returnBreakdown();
+  return row("Fiyat getirisi (₺)",money(priceEff))+(fxEff?row("Kur etkisi (ABD hisseleri)",money(fxEff)):"")+(sold?row("Satış kârı / zararı",money(sold)):"")
+  +row("<b>Temettüler hariç toplam getiri</b>",`<b class="${exDiv<0?"neg":"pos"}">${money(exDiv)}</b>`+(cost?`<br><small>${pct(exDiv/cost*100)}</small>`:""))
+  +row("Alınan temettü",money(div))
+  +row("<b>Temettüler dahil toplam getiri</b>",`<b class="${withDiv<0?"neg":"pos"}">${money(withDiv)}</b>`+(cost?`<br><small>${pct(withDiv/cost*100)} (bugünkü maliyete göre)</small>`:""));
+}
+function growth(back){
+  const y=new Date().getFullYear()-1;let now=0,then=0,covered=0;
+  S.assets.forEach(a=>{const f=feed?.data[a.symbol+":"+a.market],h=f?.years;if(!a.qty||!h||!h[y]||!h[y-back]||!(y-back>f.first))return;now+=a.qty*h[y]*rate(a.market);then+=a.qty*h[y-back]*rate(a.market);covered+=value(a)});
+  const t=sum(S.assets,value);
+  return then?`${pct((Math.pow(now/then,1/back)-1)*100)}<br><small>portföyün %${(covered/t*100).toFixed(0)} kadarında veri var</small>`:"yeterli veri yok";
+}
+function reportCard(){
+  const yr=sum(S.assets,annual),v=sum(S.assets,value),c=costTL(),now=new Date(),key=today().slice(0,7);
+  const got=sum(S.dividends.filter(d=>d.date.startsWith(key)),d=>d.amount*(d.market==="US"?d.fx||S.usdTry:1));
+  return card("Temettü gelirim (tahmini, brüt)",row("Yıllık",`<b>${money(yr)}</b>`)+row("Aylık ortalama",money(yr/12))+row("Haftalık",money(yr/52))+row("Günlük",money(yr/365))+row(`${now.toLocaleDateString("tr-TR",{month:"long"})} ayında aldığım`,money(got)))
+  +card("Verim",row("Güncel temettü verimi",pct(v?yr/v*100:0))+row("Maliyete göre verim",pct(c?yr/c*100:0)))
+  +card("Temettü büyümesi",row("Son 1 yıl",growth(1))+row("3 yıl (yıllık ort.)",growth(3))+row("5 yıl (yıllık ort.)",growth(5))+"<small>Bugünkü adetlerinle hesaplanır. BIST büyümesine enflasyon da dahildir.</small>")
+  +card("Toplam getiri (temettü dahil)",totalReturn());
+}
 function backup(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download=`temettu-${today()}.json`;a.click()}
 async function restore(f){try{const x=JSON.parse(await f.text());if(!x.assets||!x.dividends)throw 0;S=x;S.txs=S.txs||[];apply();save();render()}catch(e){alert("Geçersiz yedek dosyası")}}
 function copySyms(){navigator.clipboard.writeText(S.assets.map(a=>a.symbol+" "+a.market).join("\n")).then(()=>alert("Kopyalandı"))}
