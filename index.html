@@ -1610,5 +1610,23 @@
 <script src="ek.js"></script>
 <script src="ek2.js"></script>
 <script src="ek3.js"></script>
+<script>
+  const eskiToplam = getTotals;
+  getTotals = () => {
+    const t = eskiToplam();
+    t.portfolioYieldPct = t.totalTRY > 0 ? t.totalAnnDivTRY / t.totalTRY * 100 : 0;
+    return t;
+  };
+  window.askConfirm = (mesaj, evet) => showConfirm("Onay", mesaj, evet);
+  askDeleteDividend = id => askConfirm("Bu temettü kaydı silinsin mi?", () => deleteDividendConfirmed(id));
+  const eskiDuzenle = openAssetModal;
+  openAssetModal = (piyasa, id) => {
+    eskiDuzenle(piyasa, id);
+    const alan = document.getElementById("aCost");
+    alan.value = "";
+    alan.closest(".field").style.display = "none";
+  };
+  renderAll();
+</script>
 </body>
 </html>
