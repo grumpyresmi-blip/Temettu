@@ -1,0 +1,44 @@
+name: Fiyat guncelle
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "30 15,21 * * 1-5"
+permissions:
+  contents: write
+jobs:
+  fiyat:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install yfinance
+      - run: |
+          python - <<'PY'
+          import json, datetime as dt, yfinance as yf
+          def get(t):
+              h = yf.Ticker(t).history(period="2y", auto_adjust=False)
+              c = h["Close"].dropna()
+              since = dt.date.today() - dt.timedelta(days=365)
+              divs = [[d.date().isoformat(), round(float(v), 4)] for d, v in h.get("Dividends", c * 0).items() if v > 0 and d.date() > since]
+              return {"price": round(float(c.iloc[-1]), 4), "divs": divs}
+          try:
+              out = json.load(open("prices.json"))
+          except Exception:
+              out = {"data": {}}
+          for line in open("semboller.txt"):
+              p = line.split()
+              if len(p) != 2: continue
+              sym, market = p[0].upper(), p[1].upper()
+              try:
+                  out["data"][sym + ":" + market] = get(sym + (".IS" if market == "BIST" else ""))
+              except Exception as e:
+                  print(sym, e)
+          out["usdTry"] = get("TRY=X")["price"]
+          out["updated"] = dt.datetime.now(dt.timezone.utc).isoformat()
+          json.dump(out, open("prices.json", "w"))
+          PY
+      - run: |
+          git config user.name bot
+          git config user.email bot@users.noreply.github.com
+          git add prices.json
+          git commit -m "fiyat" || exit 0
+          git push
