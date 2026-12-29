@@ -2,7 +2,7 @@ name: Fiyat guncelle
 on:
   workflow_dispatch:
   schedule:
-    - cron: "*/15 7-21 * * 1-5"
+    - cron: "7,22,37,52 7-21 * * 1-5"
 permissions:
   contents: write
 jobs:
