@@ -165,7 +165,13 @@ function buyPlan(){
     const after=sum(S.assets.filter(a=>a.market===m),value)+tlBudget;
     const need=l.map(a=>[a,Math.max(0,a.targetWeight/100*after-value(a))]),total=sum(need,x=>x[1]);
     let spent=0;
-    const rows=need.sort((x,y)=>y[1]-x[1]).map(([a,n])=>{
+    need.sort((x,y)=>y[1]-x[1]);
+    if(m==="US"){
+      const a=need[0][0],usd=tlBudget/rate(m),net=usd;
+      if(!a.price||net<=0)return card("ABD'de al","<small>Fiyat yok ya da kur bilgisi yetersiz.</small>");
+      return card("ABD'de al (tek ETF)",row(`<b>${a.symbol}</b> ${(net/a.price).toFixed(4)} adet`,money(net,m)));
+    }
+    const rows=need.map(([a,n])=>{
       if(!a.price||!total)return"";
       const unit=a.price*rate(m),part=n/total*tlBudget,q=m==="BIST"?Math.floor(part/unit):part/unit;
       if(!(q>0))return"";
