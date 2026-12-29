@@ -2,7 +2,7 @@ name: Fiyat guncelle
 on:
   workflow_dispatch:
   schedule:
-        - cron: "*/15 7-21 * * 1-5"
+    - cron: "*/15 7-21 * * 1-5"
 permissions:
   contents: write
 jobs:
@@ -15,11 +15,14 @@ jobs:
           python - <<'PY'
           import json, datetime as dt, yfinance as yf
           def get(t):
-              h = yf.Ticker(t).history(period="2y", auto_adjust=False)
+              h = yf.Ticker(t).history(period="10y", auto_adjust=False)
               c = h["Close"].dropna()
               since = dt.date.today() - dt.timedelta(days=365)
               divs = [[d.date().isoformat(), round(float(v), 4)] for d, v in h.get("Dividends", c * 0).items() if v > 0 and d.date() > since]
-              return {"price": round(float(c.iloc[-1]), 4), "divs": divs}
+              years = {}
+              for d, v in h.get("Dividends", c * 0).items():
+                  if v > 0: years[str(d.year)] = round(years.get(str(d.year), 0) + float(v), 4)
+              return {"years": years, "first": c.index[0].year, "price": round(float(c.iloc[-1]), 4), "divs": divs}
           try:
               out = json.load(open("prices.json"))
           except Exception:
