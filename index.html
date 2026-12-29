@@ -3,26 +3,63 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <title>Temettü Defterim</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;600;800&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:#f2f4f3;--card:#fff;--soft:#e9eeec;--text:#14201b;--mute:#66756e;--green:#0b7a53;--red:#c93c3c}
-@media(prefers-color-scheme:dark){:root{--bg:#0b100e;--card:#151c19;--soft:#222c28;--text:#eaf1ed;--mute:#8fa098;--green:#35c48b;--red:#ff6b6b}}
+:root{color-scheme:light dark;--bg:#f4f4fa;--card:#fff;--soft:#ececf6;--text:#17172b;--mute:#6c6c86;--green:#0a8f63;--red:#d23f57;--acc:#4f46e5}
+@media(prefers-color-scheme:dark){:root{--bg:#10101c;--card:#1a1a2b;--soft:#272740;--text:#eeeefa;--mute:#9a9ab8;--green:#3fd19b;--red:#ff7088;--acc:#7c74ff}}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font:15px/1.5 -apple-system,sans-serif;background:var(--bg);color:var(--text);padding:calc(14px + env(safe-area-inset-top)) 14px 100px;max-width:640px;margin:auto}
-h1{font-size:1.3rem;margin-bottom:2px}h2{font-size:1rem;margin-bottom:8px}
+body{font:15px/1.45 -apple-system,sans-serif;background:var(--bg);color:var(--text);padding:calc(16px + env(safe-area-inset-top)) 16px 110px;max-width:640px;margin:auto;font-variant-numeric:tabular-nums}
+h1{font-size:1.6rem;letter-spacing:-.02em}h2{font-size:1.02rem;margin-bottom:12px}
 small,.mute{color:var(--mute)}.pos{color:var(--green)}.neg{color:var(--red)}
-.card{background:var(--card);border-radius:20px;padding:16px;margin-top:12px}
-.hero{background:linear-gradient(145deg,#0b6b49,#0a3d2c);color:#fff}
-.hero b{display:block;font-size:2.4rem;line-height:1.3}
-.row{display:flex;justify-content:space-between;gap:10px;padding:7px 0}
-.row>:last-child{text-align:right}
-.bar{height:7px;background:var(--soft);border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;background:var(--green)}
-button,input,select{font:inherit;border:0;border-radius:12px;background:var(--soft);color:var(--text);padding:9px 13px}
-.main{background:var(--green);color:#fff}
-.acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
-nav{position:fixed;left:0;right:0;bottom:0;display:flex;gap:4px;background:var(--card);padding:8px 8px calc(8px + env(safe-area-inset-bottom))}
-nav button{flex:1;background:none;font-size:11px;padding:9px 0}nav button.on{background:var(--green);color:#fff}
-dialog{margin:auto;width:92%;max-width:400px;border:0;border-radius:20px;padding:18px;background:var(--card);color:var(--text)}
+.card{background:var(--card);border-radius:24px;padding:18px;margin-top:14px;box-shadow:0 6px 20px rgba(20,20,60,.06)}
+.hero{background:var(--acc);color:#fff;padding:24px 20px}.hero b{display:block;font-size:2.7rem;letter-spacing:-.03em;line-height:1.25}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0}.row+.row{border-top:1px solid var(--soft)}.row>:last-child{text-align:right}
+.bar{height:6px;background:var(--soft);border-radius:9px;overflow:hidden;margin:6px 0}.bar i{display:block;height:100%;background:var(--acc)}
+button,input,select{font:inherit;border:0;border-radius:14px;background:var(--soft);color:var(--text);padding:10px 14px}
+button{font-weight:600}.main{background:var(--acc);color:#fff}
+.acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px}
+summary{list-style:none;display:flex;align-items:center;gap:12px}summary::-webkit-details-marker{display:none}
+.ava{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;color:#fff;font-weight:700;font-size:13px;flex:none}
+nav{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));display:flex;gap:2px;background:var(--card);padding:6px;border-radius:22px;box-shadow:0 6px 30px rgba(0,0,0,.25)}
+nav button{flex:1;background:none;font-size:11px;padding:10px 0;color:var(--mute)}nav button.on{background:var(--acc);color:#fff}
+dialog{margin:auto;width:92%;max-width:400px;border:0;border-radius:24px;padding:20px;background:var(--card);color:var(--text)}
 dialog label{display:block;margin-top:10px;font-size:.85rem;color:var(--mute)}dialog input,dialog select{width:100%;font-size:16px}
+
+:root{color-scheme:dark;--bg:#07070d;--card:#12121d;--soft:#1f1f30;--text:#f4f3fa;--mute:#8e8ca8;--green:#4ee0a6;--red:#ff7a90;--acc:#8b7bff}
+body{background:radial-gradient(600px 380px at 50% -80px,#2a2160,transparent),var(--bg);background-attachment:fixed;min-height:100vh}
+.card{background:linear-gradient(160deg,#171726,#0f0f19);border:1px solid #ffffff12;box-shadow:0 12px 30px #0006}
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#6d5cff,#3a2a9e 55%,#1b1650);border-color:#ffffff30}
+.hero::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 35%,#ffffff26 50%,transparent 65%);transform:translateX(-100%);animation:shine 5s 1s infinite}
+.main,nav button.on{background:linear-gradient(135deg,#8b7bff,#5b46e8);box-shadow:0 6px 18px #6d5cff55;color:#fff}
+nav{background:#14141fd9;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid #ffffff14}
+button{transition:transform .15s}button:active{transform:scale(.94)}
+.enter .card{animation:up .55s cubic-bezier(.2,.8,.2,1) both}
+.enter .card:nth-child(2){animation-delay:.07s}.enter .card:nth-child(3){animation-delay:.14s}.enter .card:nth-child(n+4){animation-delay:.21s}
+.enter .bar i{animation:grow 1s .2s cubic-bezier(.2,.8,.2,1) both;transform-origin:left}
+.enter svg{animation:pop .8s .15s cubic-bezier(.2,.8,.2,1) both}
+details[open]>:not(summary){animation:up .3s both}
+dialog[open]{animation:up .3s both}dialog::backdrop{background:#000a;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+@keyframes up{from{opacity:0;transform:translateY(18px)}}
+@keyframes grow{from{transform:scaleX(0)}}
+@keyframes pop{from{opacity:0;transform:scale(.9)}}
+@keyframes shine{30%,100%{transform:translateX(100%)}}
+@media(prefers-reduced-motion:reduce){*,*::after{animation:none!important;transition:none!important}}
+
+body,button,input,select{font-family:Manrope,-apple-system,sans-serif}
+h1{font-weight:800;background:linear-gradient(90deg,#fff,#b7adff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero b{font-weight:800}
+button{position:relative;overflow:hidden;border:1px solid #ffffff1c;min-height:44px}
+button:active{filter:brightness(1.5)}
+button:focus-visible{outline:2px solid #fff}
+.rip{position:absolute;width:12px;height:12px;margin:-6px;border-radius:50%;background:#fff6;pointer-events:none;animation:rip .5s ease-out forwards}
+@keyframes rip{to{transform:scale(18);opacity:0}}
+.sel{background:linear-gradient(135deg,#8b7bff,#5b46e8);border-color:#fff8;box-shadow:0 0 0 3px #8b7bff55}.sel::before{content:"✓ "}
+.buy{background:#163a2e;color:#4ee0a6;border-color:#4ee0a655}
+.sell{background:#3d1b27;color:#ff7a90;border-color:#ff7a9055}
+.div{background:#3a2f14;color:#ffd166;border-color:#ffd16655}
+nav button{display:flex;flex-direction:column;align-items:center;gap:3px;border:0}
+nav svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;animation:none!important}
+nav button.on svg{transform:translateY(-1px) scale(1.12)}
 </style></head><body>
 <h1>Temettü Defterim</h1><small id="info"></small>
 <main id="view"></main>
@@ -63,9 +100,9 @@ function edit(id){
     if(!id)S.assets.push(o);apply();
   });
 }
-function trade(id,type){
+function trade(id,type,preset=""){
   const a=find(id),us=a.market==="US";
-  ask(a.symbol+" "+type,[["qty","Adet",""],["price","Fiyat",a.price||""],...(us?[["fx","Dolar kuru",S.usdTry]]:[]),["date","Tarih",today()]],x=>{
+  ask(a.symbol+" "+type,[["qty","Adet",preset],["price","Fiyat",a.price||""],...(us?[["fx","Dolar kuru",S.usdTry]]:[]),["date","Tarih",today()]],x=>{
     const q=num(x.qty),p=num(x.price),fx=us?num(x.fx)||S.usdTry:1;
     if(!(q>0&&p>0)||(type==="Satış"&&q>a.qty+1e-9)){alert("Adet ve fiyatı kontrol et");return false}
     const t={id:"t_"+Date.now(),assetId:a.id,symbol:a.symbol,market:a.market,type,qty:q,price:p,date:x.date||today(),before:{qty:a.qty,avgCost:a.avgCost,avgFx:a.avgFx}};
@@ -110,18 +147,19 @@ function apply(){
 const views={
 "Özet"(){
   const total=sum(S.assets,value),yearly=sum(S.assets,annual),cost=sum(S.assets,a=>a.qty*a.avgCost*(a.market==="US"?a.avgFx||S.usdTry:1)),pl=total-cost,m=yearly/12;
-  const next=["BIST","US"].map(k=>{const l=S.assets.filter(a=>a.market===k),t=sum(l,value);const best=l.filter(a=>a.targetWeight>0).map(a=>({a,gap:a.targetWeight-(t?value(a)/t*100:0)})).sort((x,y)=>y.gap-x.gap)[0];return best?row(`${k}: <b>${best.a.symbol}</b>`,`hedefin %${best.gap.toFixed(1)} altında`):""}).join("");
-  const quick=card("Ne kadar yatıracaksın?",`<input id="amt" inputmode="decimal" placeholder="Örn: 3000" value="${S.budget||""}" style="width:100%;font-size:18px"><div class="acts"><button class="main" onclick="suggest(50)">İkisine böl</button><button onclick="suggest(0)">Sadece BIST</button><button onclick="suggest(100)">Sadece ABD</button></div>`)+(S.budget?buyPlan()||card("Öneri","<small>Önce Portföy sekmesinden hedef portföyünü yükle.</small>"):"");
-  return quick+`<div class="card hero">Aylık ortalama temettü (tahmini, brüt)<b>${money(m)}</b>Yılda ${money(yearly)}</div>`
-  +card("Hedefim",(S.goal?row(`Ayda ${money(S.goal)}`,`%${(m/S.goal*100).toFixed(1)}`)+bar(m/S.goal*100):"")+`<div class="acts"><button onclick="ask('Aylık hedef',[['g','Ayda kaç ₺?',S.goal||'']],x=>{S.goal=num(x.g)})">Hedef belirle</button></div>`)
-  +card("Portföy",row("Değer",money(total))+row("Kâr / zarar",`<span class="${pl<0?"neg":"pos"}">${money(pl)}</span>`)+row("Temettü verimi",`%${(total?yearly/total*100:0).toFixed(2)}`))
-  +card("Sırada ne alayım?",next||"<small>Portföy sekmesinden hisselerini ekle.</small>");
+  const quick=card("Ne kadar yatıracaksın?",`<input id="amt" inputmode="decimal" placeholder="Örn: 3000" value="${S.budget||""}" style="width:100%;font-size:18px"><div class="acts"><button class="${S.budget&&(S.usShare??50)===50?"sel":""}" onclick="suggest(50)">İkisine böl</button><button class="${S.budget&&S.usShare===0?"sel":""}" onclick="suggest(0)">Sadece BIST</button><button class="${S.budget&&S.usShare===100?"sel":""}" onclick="suggest(100)">Sadece ABD</button></div>`)+(S.budget?buyPlan()||card("Öneri","<small>Önce Portföy sekmesinden hedef portföyünü yükle.</small>"):"");
+  return `<div class="card hero">Aylık ortalama temettü (tahmini, brüt)<b id="big" data-v="${m}">${money(m)}</b>Yılda ${money(yearly)} · verim %${(total?yearly/total*100:0).toFixed(2)}`+(S.goal?`<div class="bar" style="background:#ffffff30;margin-top:14px"><i style="width:${Math.min(100,m/S.goal*100)}%;background:#fff"></i></div><small style="color:#ddd">Hedefin %${(m/S.goal*100).toFixed(1)}</small>`:"")+`</div>`
+  +quick
+  +card("Portföyüm",row("Değer",`<b>${money(total)}</b>`)+row("Kâr / zarar",`<span class="${pl<0?"neg":"pos"}">${money(pl)}</span>`))
+  +card("Hedefim",(S.goal?row("Aylık hedef",money(S.goal))+row("<span>Tahmini süre</span>",`<span>${eta()}</span>`):"<small>Aylık temettü hedefini gir.</small>")+`<div class="acts"><button onclick="ask('Aylık hedef',[['g','Ayda kaç ₺?',S.goal||'']],x=>{S.goal=num(x.g)})">Hedefi ${S.goal?"değiştir":"belirle"}</button></div>`);
 },
 "Portföy"(){
-  return `<div class="acts"><button class="main" onclick="edit()">+ Hisse ekle</button><button onclick="loadPlan()">Hedef portföyümü yükle</button></div>`+["BIST","US"].map(k=>{
-    const l=S.assets.filter(a=>a.market===k),t=sum(l,value);
-    return l.map(a=>{const w=t?value(a)/t*100:0,p=a.avgCost?(a.price/a.avgCost-1)*100:0;
-      return card(`${a.symbol} <small>${k}</small>`,row(`${+a.qty.toFixed(4)} adet × ${money(a.price,k)}`,`<b>${money(a.qty*a.price,k)}</b>`)+(a.qty?row(`Maliyet ${money(a.avgCost,k)}`,`<span class="${p<0?"neg":"pos"}">%${p.toFixed(1)}</span>`):"")+row("Yıllık temettü",`${money(annual(a)/(rate(k)||1),k)} (%${num(a.divVal).toFixed(1)})`)+row(`Ağırlık %${w.toFixed(1)}`,`hedef %${a.targetWeight||0}`)+bar(w)+`<div class="acts"><button onclick="trade('${a.id}','Alım')">Alım</button><button onclick="trade('${a.id}','Satış')">Satış</button><button onclick="dividend('${a.id}')">Temettü</button><button onclick="edit('${a.id}')">Düzenle</button><button class="neg" onclick="del('${a.id}')">Sil</button></div>`)}).join("");
+  return `<div class="acts"><button class="main" onclick="edit()">+ Hisse ekle</button>${S.assets.length<14?`<button onclick="loadPlan()">Hedef portföyümü yükle</button>`:""}</div>`+["BIST","US"].map(k=>{
+    const l=S.assets.filter(a=>a.market===k).sort((a,b)=>value(b)-value(a)),t=sum(l,value);
+    if(!l.length)return"";
+    return card(k==="US"?"ABD":"BIST",l.map((a,i)=>{const w=t?value(a)/t*100:0,p=a.avgCost?(a.price/a.avgCost-1)*100:0;
+      return `<details style="padding:9px 0"><summary><span class="ava" style="background:${COL[i%10]}">${a.symbol.slice(0,3)}</span><span style="flex:1"><b>${a.symbol}</b><br><small>${+a.qty.toFixed(4)} × ${money(a.price,k)}</small></span><span style="text-align:right"><b>${money(a.qty*a.price,k)}</b><br><small class="${a.qty?(p<0?"neg":"pos"):""}">${a.qty?"%"+p.toFixed(1):"alınmadı"}</small></span></summary><div class="bar"><i style="width:${w}%"></i></div>`
+      +row(`Ağırlık %${w.toFixed(1)}`,`hedef %${a.targetWeight||0}`)+row("Ortalama maliyet",money(a.avgCost,k))+row("Yıllık temettü",`${money(annual(a)/(rate(k)||1),k)} (%${num(a.divVal).toFixed(1)})`)+`<div class="acts"><button class="buy" onclick="trade('${a.id}','Alım')">Alım</button><button class="sell" onclick="trade('${a.id}','Satış')">Satış</button><button class="div" onclick="dividend('${a.id}')">Temettü</button><button onclick="edit('${a.id}')">Düzenle</button><button class="neg" onclick="del('${a.id}')">Sil</button></div></details>`}).join(""));
   }).join("");
 },
 "Temettü"(){
@@ -138,24 +176,25 @@ const views={
 "Geçmiş"(){
   const l=[...S.txs,...S.dividends].sort((a,b)=>b.date.localeCompare(a.date)||stamp(b)-stamp(a));
   return card("İşlemler",l.map(r=>row(`<b>${r.symbol}</b> ${r.amount?"Temettü":r.type}<br><small>${r.date}</small>`,`${r.amount?money(r.amount,r.market):+r.qty.toFixed(4)+" × "+money(r.price,r.market)} <button onclick="undo('${r.id}')">Sil</button>`)).join("")||"<small>Henüz kayıt yok.</small>")
-  +card("Yedek",`<div class="acts"><button onclick="backup()">Yedeği indir</button><button onclick="file.click()">Geri yükle</button><button onclick="copySyms()">Sembol listemi kopyala</button></div><input id="file" type="file" accept=".json" hidden onchange="restore(this.files[0])">`);
+  +card("Yedek",`<div class="acts"><button onclick="backup()">Yedeği indir</button><button onclick="file.click()">Geri yükle</button></div><input id="file" type="file" accept=".json" hidden onchange="restore(this.files[0])">`);
 }};
 
 
 const COL=["#35c48b","#3b82f6","#f59e0b","#a855f7","#ef4444","#06b6d4","#ec4899","#84cc16","#f97316","#94a3b8"];
 function donut(items){
   const t=sum(items,x=>x[1]);if(!t)return"<small>Henüz alım yok.</small>";
-  let acc=0;const parts=items.map((x,i)=>{const from=acc;acc+=x[1]/t*100;return `${COL[i%10]} ${from}% ${acc}%`});
-  return `<div style="width:170px;height:170px;border-radius:50%;margin:4px auto 12px;background:conic-gradient(${parts});-webkit-mask:radial-gradient(transparent 50px,#000 51px)"></div>`+items.map((x,i)=>row(`<span style="color:${COL[i%10]}">●</span> ${x[0]}`,`%${(x[1]/t*100).toFixed(1)}`)).join("");
+  let acc=0;const arcs=items.map((x,i)=>{const p=x[1]/t*100,c=`<circle r="70" cx="90" cy="90" fill="none" stroke="${COL[i%10]}" stroke-width="24" pathLength="100" stroke-dasharray="${Math.max(0,p-.8)} 100" stroke-dashoffset="${-acc}" transform="rotate(-90 90 90)"/>`;acc+=p;return c}).join("");
+  return `<svg viewBox="0 0 180 180" width="200" style="display:block;margin:0 auto 12px">${arcs}<text x="90" y="86" text-anchor="middle" font-size="12" fill="var(--mute)">Toplam</text><text x="90" y="105" text-anchor="middle" font-size="15" font-weight="700" fill="var(--text)">₺${Math.round(t).toLocaleString("tr-TR")}</text></svg>`
+  +items.map((x,i)=>row(`<span style="color:${COL[i%10]}">●</span> <b>${x[0]}</b>`,`${money(x[1])} <small>%${(x[1]/t*100).toFixed(1)}</small>`)+`<div class="bar"><i style="width:${x[1]/t*100}%;background:${COL[i%10]}"></i></div>`).join("");
 }
 function columns(l){
-  const max=Math.max(1,...l.map(x=>x[1]));
-  return `<div style="display:flex;align-items:flex-end;gap:4px;height:130px">`+l.map(([n,v])=>`<div style="flex:1;text-align:center;font-size:10px" onclick="alert('${n}: ${money(v)}')"><div style="height:${v/max*105}px;background:var(--green);border-radius:4px 4px 0 0"></div>${n}</div>`).join("")+`</div><small>Tutarı görmek için sütuna dokun.</small>`;
+  const max=Math.max(1,...l.map(x=>x[1])),avg=sum(l,x=>x[1])/l.length;
+  return row("Aylık ortalama",`<b>${money(avg)}</b>`)+`<svg viewBox="0 0 320 160" width="100%">`+l.map(([n,v],i)=>{const h=v/max*115,x=i*26.6+4;return `<g onclick="alert('${n}: ${money(v)}')"><rect x="${x}" y="15" width="19" height="115" rx="7" fill="var(--soft)"/><rect x="${x}" y="${130-h}" width="19" height="${h}" rx="7" fill="var(--acc)"/><text x="${x+9.5}" y="148" text-anchor="middle" font-size="9" fill="var(--mute)">${n}</text>${v?`<text x="${x+9.5}" y="${125-h}" text-anchor="middle" font-size="7" fill="var(--text)">${Math.round(v)}</text>`:""}</g>`}).join("")+"</svg>";
 }
 function line(){
   const h=S.hist||[];if(h.length<2)return"<small>Grafik her gün bir nokta ekleyerek oluşur.</small>";
-  const v=h.map(x=>x[1]),min=Math.min(...v),span=Math.max(...v)-min||1;
-  return `<svg viewBox="0 -5 300 110" width="100%"><polyline fill="none" stroke="#35c48b" stroke-width="3" points="${v.map((n,i)=>`${i/(v.length-1)*300},${100-(n-min)/span*100}`).join(" ")}"/></svg>`+row(`${h[0][0]}: ${money(v[0])}`,`Son: ${money(v[v.length-1])}`);
+  const v=h.map(x=>x[1]),min=Math.min(...v),span=Math.max(...v)-min||1,p=v.map((n,i)=>`${i/(v.length-1)*312+4},${120-(n-min)/span*100}`).join(" "),d=v[v.length-1]-v[0];
+  return row(`<b style="font-size:1.4rem">${money(v[v.length-1])}</b>`,`<span class="${d<0?"neg":"pos"}">${money(d)}</span>`)+`<svg viewBox="0 0 320 130" width="100%"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop stop-color="var(--acc)" stop-opacity=".4"/><stop offset="1" stop-color="var(--acc)" stop-opacity="0"/></linearGradient></defs><polygon fill="url(#g)" points="4,130 ${p} 316,130"/><polyline fill="none" stroke="var(--acc)" stroke-width="3" stroke-linejoin="round" points="${p}"/></svg><small>${h[0][0]} tarihinden beri, eklediğin para dahil</small>`;
 }
 function buyPlan(){
   const B=num(S.budget),us=S.usShare??50;
@@ -169,15 +208,14 @@ function buyPlan(){
     if(m==="US"){
       const a=need[0][0],usd=tlBudget/rate(m),net=usd;
       if(!a.price||net<=0)return card("ABD'de al","<small>Fiyat yok ya da kur bilgisi yetersiz.</small>");
-      return card("ABD'de al (tek ETF)",row(`<b>${a.symbol}</b> ${(net/a.price).toFixed(4)} adet`,money(net,m)));
+      return card("ABD'de al (tek ETF)",row(`<b>${a.symbol}</b> ${(net/a.price).toFixed(4)} adet`,`${money(net,m)} <button class="buy" onclick="trade('${a.id}','Alım','${(net/a.price).toFixed(4)}')">Aldım</button>`));
     }
-    const rows=need.map(([a,n])=>{
-      if(!a.price||!total)return"";
-      const unit=a.price*rate(m),part=n/total*tlBudget,q=m==="BIST"?Math.floor(part/unit):part/unit;
-      if(!(q>0))return"";
-      spent+=q*unit;
-      return row(`<b>${a.symbol}</b> ${m==="BIST"?q:q.toFixed(4)} adet`,money(q*a.price,m));
-    }).join("");
+    const items=l.filter(a=>a.price>0).map(a=>({a,q:0,unit:a.price*rate(m)}));
+    for(let k=0;k<100000;k++){
+      const c=items.filter(x=>x.unit<=tlBudget-spent).sort((x,y)=>(y.a.targetWeight/100*after-value(y.a)-y.q*y.unit)-(x.a.targetWeight/100*after-value(x.a)-x.q*x.unit))[0];
+      if(!c)break;c.q++;spent+=c.unit;
+    }
+    const rows=items.filter(x=>x.q).map(x=>row(`<b>${x.a.symbol}</b> ${x.q} adet`,`${money(x.q*x.a.price,m)} <button class="buy" onclick="trade('${x.a.id}','Alım','${x.q}')">Aldım</button>`)).join("");
     return card(m==="US"?"ABD'de al":"BIST'te al",(rows||"<small>Bütçe bir lota yetmiyor veya fiyat yok.</small>")+row("<small>Artan</small>",money(tlBudget-spent)));
   }).join("");
 }
@@ -187,7 +225,6 @@ function eta(){
   let v=total,n=0;while(v*y/12<S.goal&&n<600){v+=B+v*y/12;n++}
   return n<600?`Bu bütçe ve %${(y*100).toFixed(1)} verimle yaklaşık <b>${(n/12).toFixed(1)} yıl</b>.<br><small>Temettüler yeniden yatırılır. Fiyat, kur ve enflasyon değişimi hesaba katılmaz.</small>`:"Bu bütçeyle 50 yılı aşıyor.";
 }
-views["Plan"]=()=>card("Aylık alım bütçem",row("Bütçe",money(num(S.budget)))+row("ABD'ye giden pay",`%${S.usShare??50}`)+`<div class="acts"><button class="main" onclick="ask('Alım bütçesi',[['b','Bu ay kaç ₺?',S.budget||''],['u','Yüzde kaçı ABD?',S.usShare??50]],x=>{S.budget=num(x.b);S.usShare=Math.min(100,num(x.u))})">Bütçeyi gir</button></div>`)+buyPlan()+card("Hedefe ne zaman ulaşırım?",eta());
 views["Analiz"]=()=>{
   const held=S.assets.filter(a=>a.qty>0).sort((a,b)=>value(b)-value(a)),year=new Date().getFullYear();
   const per=S.assets.map(a=>{
@@ -199,16 +236,23 @@ views["Analiz"]=()=>{
   }).join("");
   return card("Dağılım",donut(held.map(a=>[a.symbol,value(a)])))+card("Temettü kimden geliyor?",donut(held.filter(a=>annual(a)>0).map(a=>[a.symbol,annual(a)])))+card("Portföy değeri",line())+per;
 };
-const ORDER=["Özet","Portföy","Plan","Analiz","Temettü","Geçmiş"];
+const ORDER=["Özet","Portföy","Analiz","Temettü","Geçmiş"];
 function snapshot(){const t=Math.round(sum(S.assets,value)),d=today();if(t>0&&feed){S.hist=(S.hist||[]).filter(x=>x[0]!==d).concat([[d,t]]).slice(-730);save()}}
 function suggest(us){const n=num($("amt").value);if(!(n>0))return alert("Tutarı yaz");S.budget=n;S.usShare=us;save();render()}
 function backup(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download=`temettu-${today()}.json`;a.click()}
 async function restore(f){try{const x=JSON.parse(await f.text());if(!x.assets||!x.dividends)throw 0;S=x;S.txs=S.txs||[];apply();save();render()}catch(e){alert("Geçersiz yedek dosyası")}}
 function copySyms(){navigator.clipboard.writeText(S.assets.map(a=>a.symbol+" "+a.market).join("\n")).then(()=>alert("Kopyalandı"))}
+let shown;
+const ICONS={"Özet":"M3 11l9-7 9 7v9H3z","Portföy":"M3 7h18v13H3zM8 7V4h8v3","Analiz":"M12 3a9 9 0 109 9h-9z","Temettü":"M12 3v18M17 7H9.5a2.5 2.5 0 000 5h5a2.5 2.5 0 010 5H6","Geçmiş":"M12 7v5l3 2M12 3a9 9 0 100 18 9 9 0 000-18"};
+document.addEventListener("pointerdown",e=>{const b=e.target.closest?.("button");if(!b)return;const r=b.getBoundingClientRect(),i=document.createElement("span");i.className="rip";i.style.left=e.clientX-r.left+"px";i.style.top=e.clientY-r.top+"px";b.appendChild(i);setTimeout(()=>i.remove(),500)});
+function countUp(){const el=$("big");if(!el||tab!=="Özet"||matchMedia("(prefers-reduced-motion:reduce)").matches)return;const end=+el.dataset.v,t0=performance.now();const step=t=>{const p=Math.min(1,(t-t0)/900);el.textContent=money(end*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
 function render(){
   snapshot();
+  const fresh=tab!==shown;shown=tab;
+  $("view").className="";
   $("view").innerHTML=views[tab]();
-  $("nav").innerHTML=ORDER.map(k=>`<button class="${k===tab?"on":""}" onclick="tab='${k}';render();scrollTo(0,0)">${k}</button>`).join("");
+  if(fresh&&typeof requestAnimationFrame==="function"){void $("view").offsetWidth;$("view").className="enter";countUp()}
+  $("nav").innerHTML=ORDER.map(k=>`<button class="${k===tab?"on":""}" onclick="tab='${k}';render();scrollTo(0,0)"><svg viewBox="0 0 24 24"><path d="${ICONS[k]}"/></svg>${k}</button>`).join("");
   const miss=feed?S.assets.filter(a=>!feed.data[a.symbol+":"+a.market]).map(a=>a.symbol):[];
   $("info").textContent=feed?`Fiyatlar: ${new Date(feed.updated).toLocaleString("tr-TR")} · Dolar ${feed.usdTry.toFixed(2)}${miss.length?" · Verisi yok: "+miss.join(", "):""}`:"Otomatik fiyat verisi yüklenemedi";
 }
