@@ -35,7 +35,10 @@ jobs:
                   out["data"][sym + ":" + market] = get(sym + (".IS" if market == "BIST" else ""))
               except Exception as e:
                   print(sym, e)
-          out["usdTry"] = get("TRY=X")["price"]
+          try:
+              out["usdTry"] = get("TRY=X")["price"]
+          except Exception as e:
+              print("usdTry", e)
           out["updated"] = dt.datetime.now(dt.timezone.utc).isoformat()
           json.dump(out, open("prices.json", "w"))
           PY
