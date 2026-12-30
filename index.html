@@ -274,6 +274,21 @@ function streak(f){
   return s;
 }
 function fxReturn(a){return a.market==="US"?(a.price*S.usdTry/((a.avgCost||1)*(a.avgFx||S.usdTry))-1)*100:a.avgCost?(a.price/a.avgCost-1)*100:0}
+function benchmarks(){
+  const h=S.hist||[];
+  if(h.length<2)return"<small>Birkaç gün portföyünü takip ettikçe burada görünecek.</small>";
+  const idx=feed?.idx;
+  if(!idx)return"<small>Endeks verisi henüz yok, bir kez daha fiyat güncellemesi gerekiyor.</small>";
+  const start=h[0][0],startV=h[0][1],nowV=h[h.length-1][1],portRet=(nowV/startV-1)*100;
+  const near=l=>(l||[]).find(x=>x[0]>=start),last=l=>l&&l.length?l[l.length-1]:null;
+  const bT=near(idx.XU100),bN=last(idx.XU100),bistRet=bT&&bN?(bN[1]/bT[1]-1)*100:null;
+  const sT=near(idx.SPX),sN=last(idx.SPX),fT=near(idx.USDTRY),fN=last(idx.USDTRY);
+  const spRet=(sT&&sN&&fT&&fN)?((sN[1]*fN[1])/(sT[1]*fT[1])-1)*100:null;
+  return row("Portföyün (₺)",`<b>${pct(portRet)}</b>`)
+  +(bistRet!==null?row("BIST100 (₺)",pct(bistRet)):"")
+  +(spRet!==null?row("S&P 500 (₺, kur dahil)",pct(spRet)):"")
+  +`<small>${new Date(start).toLocaleDateString("tr-TR")}'den beri, haftalık veriyle yaklaşık hesaplanır. Endeks getirilerine temettüler dahil değil.</small>`;
+}
 function performers(){
   const l=S.assets.filter(a=>a.qty>0&&a.avgCost>0).map(a=>({a,p:fxReturn(a)}));
   if(l.length<2)return"<small>Karşılaştırmak için en az 2 alınmış hisse gerek.</small>";
@@ -318,7 +333,7 @@ views["Analiz"]=()=>{
       +(next?row("Sıradaki tahmini ödeme",`${next.toLocaleDateString("tr-TR",{day:"numeric",month:"long"})} · ${Math.round((next-now)/864e5)} gün`):"")
       +`<details><summary><small>Yıl yıl temettü (hisse başı)</small></summary>`+Object.keys(h).filter(k=>k>=year-5).map(k=>row(`<small>${k}${+k===year?" (devam ediyor)":""}</small>`,money(h[k],cur))).join("")+(last?row("<small>Son hak kullanım</small>",`<small>${last[0]} · ${money(last[1],cur)}</small>`):"")+`</details>`);
   }).join("");
-  return card("Dağılım",donut(held.map(a=>[a.symbol,value(a)])))+card("Döviz dağılımı",donut(fx))+card("En iyi / en kötü",performers())+card("Temettü kimden geliyor?",donut(held.filter(a=>annual(a)>0).map(a=>[a.symbol,annual(a)])))+card("Portföy değeri",line())+per;
+  return card("Dağılım",donut(held.map(a=>[a.symbol,value(a)])))+card("Endekslerle karşılaştır",benchmarks())+card("Döviz dağılımı",donut(fx))+card("En iyi / en kötü",performers())+card("Temettü kimden geliyor?",donut(held.filter(a=>annual(a)>0).map(a=>[a.symbol,annual(a)])))+card("Portföy değeri",line())+per;
 };
 const ORDER=["Özet","Portföy","Analiz","Temettü","Geçmiş"];
 function snapshot(){const t=Math.round(sum(S.assets,value)),d=today();if(t>0&&feed){S.hist=(S.hist||[]).filter(x=>x[0]!==d).concat([[d,t]]).slice(-730);save()}}
