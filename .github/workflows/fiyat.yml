@@ -2,7 +2,7 @@ name: Fiyat guncelle
 on:
   workflow_dispatch:
   schedule:
-    - cron: "7,22,37,52 7-21 * * 1-5"
+    - cron: "*/15 7-21 * * 1-5"
 permissions:
   contents: write
 jobs:
@@ -39,6 +39,16 @@ jobs:
               out["usdTry"] = get("TRY=X")["price"]
           except Exception as e:
               print("usdTry", e)
+          def get_hist(t):
+              h = yf.Ticker(t).history(period="2y", auto_adjust=False)
+              c = h["Close"].dropna().resample("W-FRI").last().dropna()
+              return [[d.date().isoformat(), round(float(v), 4)] for d, v in c.items()]
+          out["idx"] = out.get("idx", {})
+          for key, sym in [("XU100", "XU100.IS"), ("SPX", "^GSPC"), ("USDTRY", "TRY=X")]:
+              try:
+                  out["idx"][key] = get_hist(sym)
+              except Exception as e:
+                  print(key, e)
           out["updated"] = dt.datetime.now(dt.timezone.utc).isoformat()
           json.dump(out, open("prices.json", "w"))
           PY
