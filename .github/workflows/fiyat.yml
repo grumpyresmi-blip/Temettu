@@ -22,7 +22,9 @@ jobs:
               years = {}
               for d, v in h.get("Dividends", c * 0).items():
                   if v > 0: years[str(d.year)] = round(years.get(str(d.year), 0) + float(v), 4)
-              return {"years": years, "first": c.index[0].year, "price": round(float(c.iloc[-1]), 4), "divs": divs}
+              wk = c.resample("W-FRI").last().dropna()
+              priceHist = [[d.date().isoformat(), round(float(v), 4)] for d, v in wk.items()][-110:]
+              return {"years": years, "first": c.index[0].year, "price": round(float(c.iloc[-1]), 4), "asOf": c.index[-1].date().isoformat(), "divs": divs, "priceHist": priceHist}
           try:
               out = json.load(open("prices.json"))
           except Exception:
