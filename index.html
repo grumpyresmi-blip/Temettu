@@ -212,6 +212,13 @@ function trade(id,type,preset=""){
     a.price=a.price||p;t.after=a.qty;S.txs.push(t);
   });
 }
+function fixPrice(id){
+  const a=find(id);
+  ask(a.symbol+" fiyatını düzelt",[["price","Gerçek güncel fiyat",a.price],["manual","Otomatik güncelleme",a.manual?"Kapalı kalsın":"Açık kalsın",["Açık kalsın","Kapalı kalsın"]]],x=>{
+    const p=num(x.price);if(!(p>0))return false;
+    a.price=p;a.manual=(x.manual==="Kapalı kalsın");
+  });
+}
 function dividend(id){
   const a=find(id);
   ask(a.symbol+" temettü",[["amount","Eline geçen net tutar",""],["type","Ne yaptın?","Nakit",["Nakit","Tekrar hisse aldım"]],["price","Tekrar aldıysan fiyatı",a.price||""],["date","Tarih",today()]],x=>{
@@ -242,7 +249,7 @@ function loadPlan(){
 function apply(){
   if(!feed)return;
   if(feed.usdTry)S.usdTry=feed.usdTry;
-  S.assets.forEach(a=>{const f=feed.data[a.symbol+":"+a.market];if(!f)return;a.price=f.price;const t=sum(f.divs,d=>d[1]);if(t)a.divVal=t/f.price*100;if(a.market==="US"&&a.qty&&!a.avgFx)a.avgFx=S.usdTry});
+  S.assets.forEach(a=>{if(a.manual)return;const f=feed.data[a.symbol+":"+a.market];if(!f)return;a.price=f.price;const t=sum(f.divs,d=>d[1]);if(t)a.divVal=t/f.price*100;if(a.market==="US"&&a.qty&&!a.avgFx)a.avgFx=S.usdTry});
 }
 function suggest(us){const n=num($("amt").value);if(!(n>0))return alert("Tutarı yaz");S.budget=n;S.usShare=us;save();render()}
 function buyPlan(){
@@ -320,8 +327,8 @@ const views={
     if(!l.length)return"";
     return card(k==="US"?"ABD":"BIST",l.map((a,i)=>{const w=t?value(a)/t*100:0,p=fxReturn(a);
       const stale=feed?.data[a.symbol+":"+k]?.asOf,staleDays=stale?Math.floor((Date.now()-new Date(stale))/864e5):0;
-      return `<details style="padding:9px 0"><summary><span class="ava" style="background:${COL[i%10]}">${a.symbol.slice(0,3)}</span><span style="flex:1"><b>${a.symbol}</b>${staleDays>3?` <small class="neg">⚠${staleDays}g eski</small>`:""}<br><small>${+a.qty.toFixed(4)} × ${money(a.price,k)}</small></span><span style="text-align:right"><b>${money(a.qty*a.price,k)}</b><br><small class="${!a.qty?'':Math.abs(p)<1.5?'mute':p<0?'neg':'pos'}">${a.qty?(Math.abs(p)<1.5?'~':'')+'%'+p.toFixed(1):'alınmadı'}</small></span></summary><div class="bar"><i style="width:${w}%"></i></div>`
-      +row(`Ağırlık %${w.toFixed(1)}`,`hedef %${a.targetWeight||0}`)+row("Ortalama maliyet",money(a.avgCost,k))+(()=>{const g=priceGrowth(a,1);return g!==null?row("Son 1 yıl fiyat büyümesi",pct(g)):""})()+`<div class="acts"><button class="buy" onclick="trade('${a.id}','Alım')">Alım</button><button class="sell" onclick="trade('${a.id}','Satış')">Satış</button><button class="div" onclick="dividend('${a.id}')">Temettü</button><button onclick="edit('${a.id}')">Düzenle</button><button class="neg" onclick="del('${a.id}')">Sil</button></div></details>`}).join(""));
+      return `<details style="padding:9px 0"><summary><span class="ava" style="background:${COL[i%10]}">${a.symbol.slice(0,3)}</span><span style="flex:1"><b>${a.symbol}</b>${a.manual?` <small class="mute">🔒 elle sabit</small>`:staleDays>3?` <small class="neg">⚠${staleDays}g eski</small>`:""}<br><small>${+a.qty.toFixed(4)} × ${money(a.price,k)}</small></span><span style="text-align:right"><b>${money(a.qty*a.price,k)}</b><br><small class="${!a.qty?'':Math.abs(p)<1.5?'mute':p<0?'neg':'pos'}">${a.qty?(Math.abs(p)<1.5?'~':'')+'%'+p.toFixed(1):'alınmadı'}</small></span></summary><div class="bar"><i style="width:${w}%"></i></div>`
+      +row(`Ağırlık %${w.toFixed(1)}`,`hedef %${a.targetWeight||0}`)+row("Ortalama maliyet",money(a.avgCost,k))+(stale?row("<small>Kaynaktaki fiyat tarihi</small>",`<small>${stale}</small>`):"")+(()=>{const g=priceGrowth(a,1);return g!==null?row("Son 1 yıl fiyat büyümesi",pct(g)):""})()+`<div class="acts"><button class="buy" onclick="trade('${a.id}','Alım')">Alım</button><button class="sell" onclick="trade('${a.id}','Satış')">Satış</button><button class="div" onclick="dividend('${a.id}')">Temettü</button><button onclick="fixPrice('${a.id}')">Fiyatı düzelt</button><button onclick="edit('${a.id}')">Düzenle</button><button class="neg" onclick="del('${a.id}')">Sil</button></div></details>`}).join(""));
   }).join("")+`<small style="display:block;margin-top:14px">Yüzde, fiyat ve (ABD hisselerinde) kur değişimini birlikte gösterir; temettü dahil değildir. Temettü dahil toplam kazancın için Özet sekmesine bak.</small>`;
 },
 "Temettü"(){
