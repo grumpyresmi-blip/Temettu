@@ -162,6 +162,15 @@ function performers(){
   const best=l[0],worst=l[l.length-1];
   return row("En iyi performans",`<b>${best.a.symbol}</b> <span class="pos">%${best.p.toFixed(1)}</span>`)+row("En zayıf performans",`<b>${worst.a.symbol}</b> <span class="${worst.p<0?"neg":"pos"}">%${worst.p.toFixed(1)}</span>`);
 }
+function monthlySources(){
+  const now=new Date(),held=S.assets.filter(a=>a.qty>0);
+  const rows=[...Array(12)].map((_,i)=>{
+    const d=new Date(now.getFullYear(),now.getMonth()+i,1);
+    const syms=[...new Set(held.filter(a=>(feed?.data[a.symbol+":"+a.market]?.divs||[]).some(x=>+x[0].slice(5,7)===d.getMonth()+1)).map(a=>a.symbol))];
+    return syms.length?row(d.toLocaleDateString("tr-TR",{month:"long",year:"numeric"}),syms.join(", ")):null;
+  }).filter(Boolean);
+  return rows.join("")||"<small>Otomatik veri gelince burada görünür.</small>";
+}
 function nextPayouts(){
   const now=new Date(),list=[];
   S.assets.filter(a=>a.qty>0).forEach(a=>{
@@ -355,6 +364,7 @@ const views={
   +card("Temettü büyümesi (portföy)",divGrowthCard())
   +card("Gelirim",`<div class="tiles">${tile("Aylık ortalama",money(yearly/12))+tile("Yıllık tahmini",money(yearly))+tile("Bu ay aldığım",money(gotThisMonth))+tile(year+" yılında aldığım",money(gotThisYear))}</div>`+row("<small>Bugüne kadar toplam aldığım</small>",`<b class="pos">${money(gotAll)}</b>`))
   +card("Sıradaki ödemeler (tahmini, brüt)",nextPayouts())
+  +card("Hangi ay kimden alıyorum",monthlySources())
   +card("Önümüzdeki 12 ay (tahmini, brüt)",columns(fc))
   +card("Geçmişte aldıkların",past.filter(p=>p[1]).map(([d,v])=>row(d.toLocaleDateString("tr-TR",{month:"long",year:"numeric"}),money(v))+bar(v/maxP*100)).join("")||"<small>Henüz kayıt yok.</small>")
   +(per||card("Hisse hisse temettü","<small>Elinde hisse olunca burada görünür.</small>"));
