@@ -26,16 +26,13 @@ jobs:
               wk = c.resample("W-FRI").last().dropna()
               priceHist = [[d.date().isoformat(), round(float(v), 4)] for d, v in wk.items()][-110:]
               price = float(c.iloc[-1])
-              conflict = False
               try:
                   lp = tk.fast_info.get("lastPrice") or tk.fast_info.get("last_price")
-                  if lp and price:
-                      if abs(float(lp) - price) / price > 0.02:
-                          conflict = True
+                  if lp:
                       price = float(lp)
               except Exception:
                   pass
-              return {"years": years, "first": c.index[0].year, "price": round(price, 4), "asOf": c.index[-1].date().isoformat(), "conflict": conflict, "divs": divs, "priceHist": priceHist}
+              return {"years": years, "first": c.index[0].year, "price": round(price, 4), "asOf": c.index[-1].date().isoformat(), "divs": divs, "priceHist": priceHist}
           try:
               out = json.load(open("prices.json"))
           except Exception:
