@@ -18,10 +18,10 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 h1{font-family:"Fraunces",serif;font-style:italic;font-size:1.7rem;font-weight:600;color:var(--text);letter-spacing:.01em}
 h2{font-size:.72rem;text-transform:uppercase;letter-spacing:.1em;color:var(--mute);font-weight:700}
 small,.mute{color:var(--mute)}.pos{color:var(--green)}.neg{color:var(--red)}
-.card{position:relative;background:linear-gradient(165deg,#ffffff14,#ffffff06);backdrop-filter:blur(22px) saturate(160%);-webkit-backdrop-filter:blur(22px) saturate(160%);border:1px solid #ffffff1f;box-shadow:0 16px 34px #00000055;border-radius:26px;padding:19px;margin-top:14px}
+.card{position:relative;background:linear-gradient(165deg,#ffffff0f,#ffffff05);backdrop-filter:blur(20px) saturate(150%);-webkit-backdrop-filter:blur(20px) saturate(150%);border:1px solid #ffffff1a;box-shadow:0 10px 24px #00000040;border-radius:24px;padding:19px;margin-top:14px}
 .card::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(160deg,#ffffff40,transparent 50%);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
 .card:hover{transform:translateY(-2px);transition:transform .25s}
-.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#7a2fd6,#3b4bc2 48%,#e08a2e 100%);border:1px solid #ffffff2e;box-shadow:0 18px 40px #5b6eff4d}
+.hero{position:relative;overflow:hidden;background:linear-gradient(135deg,#7a2fd6,#3b4bc2 48%,#e08a2e 100%);border:1px solid #ffffff38;box-shadow:0 24px 54px #5b6eff66,0 4px 14px #0006;border-radius:28px}
 .hero::after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 40%,#ffffff33 50%,transparent 60%);transform:translateX(-100%);animation:shine 1.6s .25s both}
 @keyframes shine{to{transform:translateX(100%)}}
 #big{display:block;font-family:"Fraunces",serif;font-size:2.7rem;font-weight:650;line-height:1.25;color:#fff;text-shadow:0 2px 20px #00000040}
@@ -47,6 +47,9 @@ details[open]>:not(summary){animation:up .3s both}
 .enter .card{animation:up .55s cubic-bezier(.16,1,.3,1) both}
 .enter .card:nth-child(2){animation-delay:.06s}.enter .card:nth-child(3){animation-delay:.12s}.enter .card:nth-child(n+4){animation-delay:.18s}
 @keyframes up{from{opacity:0;transform:translateY(14px)}}
+.enter.left .card{animation-name:slideL}.enter.right .card{animation-name:slideR}
+@keyframes slideL{from{opacity:0;transform:translateX(-20px)}}
+@keyframes slideR{from{opacity:0;transform:translateX(20px)}}
 nav{position:fixed;left:8px;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));display:flex;gap:2px;background:#13111ce6;backdrop-filter:blur(20px) saturate(160%);-webkit-backdrop-filter:blur(20px) saturate(160%);border:1px solid #ffffff1c;padding:6px;border-radius:22px;box-shadow:0 10px 30px #00000066}
 #navpill{position:absolute;top:6px;bottom:6px;border-radius:16px;background:linear-gradient(135deg,var(--acc),var(--acc2));box-shadow:0 4px 16px #c86bff55;transition:left .35s cubic-bezier(.22,1,.36,1);z-index:0}
 nav button{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;background:none;border:0;font-size:11px;padding:10px 0;color:var(--mute);min-height:0;position:relative;z-index:1;transition:color .35s}
@@ -68,19 +71,23 @@ body::before{animation:auroradrift 26s ease-in-out infinite alternate}
 .hero .glint{position:absolute;bottom:-10px;width:5px;height:5px;border-radius:50%;background:#fff;box-shadow:0 0 8px 2px #fff9;animation:rise 6s ease-in infinite}
 @keyframes rise{0%{transform:translateY(0);opacity:0}15%{opacity:.9}100%{transform:translateY(-140px);opacity:0}}
 .linedot{animation:tippulse 2s ease-in-out infinite}
+#toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(10px);background:linear-gradient(165deg,#241f36,#160f20);border:1px solid #ffffff26;color:var(--text);padding:11px 18px;border-radius:99px;font-size:.85rem;font-weight:600;box-shadow:0 14px 30px #0008;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:500;max-width:86%;text-align:center}
+#toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 @media(prefers-reduced-motion:reduce){*,*::after,*::before{animation:none!important;transition:none!important}}
 </style></head><body>
-<h1>Temettü Defterim</h1><small id="info"></small>
+<div style="display:flex;align-items:center;gap:10px"><svg width="30" height="30" viewBox="0 0 32 32"><defs><linearGradient id="logog" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#9b6bff"/><stop offset="1" stop-color="#5b6eff"/></linearGradient></defs><circle cx="16" cy="16" r="15" fill="none" stroke="url(#logog)" stroke-width="2"/><path d="M16 9v14M11 13h7a3 3 0 010 6h-6" stroke="url(#logog)" stroke-width="2.3" fill="none" stroke-linecap="round"/></svg><h1>Temettü Defterim</h1></div><small id="info"></small>
 <main id="view"></main>
 <nav id="nav"><div id="navpill"></div></nav>
 <dialog id="dlg"></dialog>
+<dialog id="confirmDlg"></dialog>
+<div id="toast"></div>
 <script>
 const KEY="bist_us_div_portfolio_v1";
 const PLAN={US:{HDV:30,GPIX:20,JAAA:15,IDVO:15,SPHD:10,O:5,ADC:5},BIST:{ENKAI:18,BIMAS:18,TUPRS:16,ANHYT:14,ISMEN:12,TCELL:10,PAGYO:6,YGGYO:6}};
 const COL=["#35c48b","#3b82f6","#f59e0b","#a855f7","#ef4444","#06b6d4","#6366f1","#84cc16","#f97316","#94a3b8"];
 let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 S=S||{usdTry:0,assets:[],dividends:[]};S.txs=S.txs||[];S.hist=S.hist||[];
-let feed=null,tab="Özet",shown;
+let feed=null,tab="Özet",shown,dir="up";
 const $=id=>document.getElementById(id),num=v=>Number(String(v??"").trim().replace(",","."))||0;
 const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
 const money=(n,m)=>(m==="US"?"$":"₺")+(n||0).toLocaleString(m==="US"?"en-US":"tr-TR",{minimumFractionDigits:2,maximumFractionDigits:2});
@@ -145,7 +152,7 @@ function donut(items){
 }
 function columns(l){
   const max=Math.max(1,...l.map(x=>x[1])),avg=sum(l,x=>x[1])/l.length;
-  return row("Aylık ortalama",`<b>${money(avg)}</b>`)+`<svg viewBox="0 0 320 160" width="100%" style="overflow:visible"><defs><linearGradient id="barGrad" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#c86bff"/><stop offset="1" stop-color="#8fa6ff"/></linearGradient><filter id="bshadow" x="-60%" y="-60%" width="220%" height="220%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#c86bff" flood-opacity=".4"/></filter></defs>`+l.map(([n,v],i)=>{const h=v/max*115,x=i*26.6+4;return `<g onclick="alert('${n}: ${money(v)}')"><rect x="${x}" y="15" width="19" height="115" rx="7" fill="#ffffff10"/><rect class="bargrow" style="animation-delay:${i*45}ms" x="${x}" y="${130-h}" width="19" height="${h}" rx="7" fill="url(#barGrad)" filter="url(#bshadow)"/><text x="${x+9.5}" y="148" text-anchor="middle" font-size="9" fill="var(--mute)">${n}</text>${v?`<text x="${x+9.5}" y="${125-h}" text-anchor="middle" font-size="7" fill="var(--text)">${Math.round(v)}</text>`:""}</g>`}).join("")+"</svg>";
+  return row("Aylık ortalama",`<b>${money(avg)}</b>`)+`<svg viewBox="0 0 320 160" width="100%" style="overflow:visible"><defs><linearGradient id="barGrad" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#c86bff"/><stop offset="1" stop-color="#8fa6ff"/></linearGradient><filter id="bshadow" x="-60%" y="-60%" width="220%" height="220%"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-color="#c86bff" flood-opacity=".4"/></filter></defs><line x1="0" y1="130.5" x2="320" y2="130.5" stroke="#ffffff1c" stroke-width="1"/>`+l.map(([n,v],i)=>{const h=v/max*115,x=i*26.6+4;return `<g onclick="toast('${n}: ${money(v)}')"><rect x="${x}" y="15" width="19" height="115" rx="7" fill="#ffffff10"/><rect class="bargrow" style="animation-delay:${i*45}ms" x="${x}" y="${130-h}" width="19" height="${h}" rx="7" fill="url(#barGrad)" filter="url(#bshadow)"/><text x="${x+9.5}" y="148" text-anchor="middle" font-size="9" fill="var(--mute)">${n}</text>${v?`<text x="${x+9.5}" y="${125-h}" text-anchor="middle" font-size="7" fill="var(--text)">${Math.round(v)}</text>`:""}</g>`}).join("")+"</svg>";
 }
 function smoothPath(pts){
   if(pts.length<2)return"";
@@ -167,6 +174,9 @@ function line(){
     <linearGradient id="lg" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#c86bff" stop-opacity=".45"/><stop offset="1" stop-color="#c86bff" stop-opacity="0"/></linearGradient>
     <linearGradient id="ls" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#c86bff"/><stop offset="1" stop-color="#5b6eff"/></linearGradient>
   </defs>
+  <line x1="0" y1="25" x2="320" y2="25" stroke="#ffffff12" stroke-width="1"/>
+  <line x1="0" y1="75" x2="320" y2="75" stroke="#ffffff12" stroke-width="1"/>
+  <line x1="0" y1="130.5" x2="320" y2="130.5" stroke="#ffffff1c" stroke-width="1"/>
   <path d="${dPath} L${last[0]},130 L4,130 Z" fill="url(#lg)"/>
   <path d="${dPath}" fill="none" stroke="url(#ls)" stroke-width="3" stroke-linecap="round" pathLength="100" stroke-dasharray="100 100"/>
   <circle class="linedot" cx="${last[0]}" cy="${last[1]}" r="5" fill="#fff"/>
@@ -229,6 +239,17 @@ function eta(){
   return n<600?`Bu bütçe ve %${(y*100).toFixed(1)} verimle yaklaşık <b>${(n/12).toFixed(1)} yıl</b>.<br><small>Temettüler yeniden yatırılır. Fiyat, kur ve enflasyon değişimi hesaba katılmaz.</small>`:"Bu bütçeyle 50 yılı aşıyor.";
 }
 
+function toast(msg){
+  const t=$("toast");t.textContent=msg;t.classList.add("show");
+  clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove("show"),2200);
+}
+function confirmDlg(msg,onYes){
+  const d=$("confirmDlg");
+  d.innerHTML=`<form method="dialog"><p style="margin:2px 0 16px;line-height:1.5">${msg}</p><div class="acts"><button value="no" formnovalidate style="flex:1">Vazgeç</button><button class="sell" value="yes" style="flex:1">Evet, sil</button></div></form>`;
+  d.returnValue="";
+  d.onclose=()=>{if(d.returnValue==="yes")onYes()};
+  d.showModal();
+}
 function ask(title,fields,done){
   const d=$("dlg");
   d.innerHTML=`<form method="dialog"><h2>${title}</h2>${fields.map(([k,l,v,o])=>`<label>${l}</label>`+(o?`<select name="${k}">${o.map(x=>`<option ${x===v?"selected":""}>${x}</option>`).join("")}</select>`:`<input name="${k}" value="${v??""}" ${k==="date"?'type="date"':""}>`)).join("")}<div class="acts"><button class="main" value="ok">Kaydet</button><button value="no" formnovalidate>Vazgeç</button></div></form>`;
@@ -239,7 +260,7 @@ function ask(title,fields,done){
 function edit(id){
   const a=find(id)||{market:"BIST"};
   ask(id?a.symbol+" düzenle":"Hisse ekle",[["symbol","Kod",a.symbol],["market","Piyasa",a.market,["BIST","US"]],["qty","Adet",a.qty??0],["avgCost","Ortalama maliyet (1 adet)",a.avgCost??""],["avgFx","Ortalama alış kuru (sadece ABD)",a.avgFx??""],["target","Hedef ağırlık %",a.targetWeight??""],["divVal","Yıllık verim % (otomatik veri yoksa)",a.divVal??""]],x=>{
-    const symbol=x.symbol.toUpperCase().replace(/[^A-Z0-9.\-]/g,"");if(!symbol)return false;
+    const symbol=x.symbol.toUpperCase().replace(/[^A-Z0-9.\-]/g,"");if(!symbol){toast("Hisse kodu yazmalısın");return false}
     const o=find(id)||{id:"a_"+Date.now(),price:num(x.avgCost)};
     Object.assign(o,{symbol,market:x.market,qty:num(x.qty),avgCost:num(x.avgCost),avgFx:num(x.avgFx)||o.avgFx||(x.market==="US"?S.usdTry:0),targetWeight:num(x.target),divVal:num(x.divVal)});
     if(!id)S.assets.push(o);apply();
@@ -249,7 +270,7 @@ function trade(id,type,preset=""){
   const a=find(id),us=a.market==="US";
   ask(a.symbol+" "+type,[["qty","Adet",preset],["price","Fiyat",a.price||""],...(us?[["fx","Dolar kuru",S.usdTry]]:[]),["date","Tarih",today()]],x=>{
     const q=num(x.qty),p=num(x.price),fx=us?num(x.fx)||S.usdTry:1;
-    if(!(q>0&&p>0)||(type==="Satış"&&q>a.qty+1e-9)){alert("Adet ve fiyatı kontrol et");return false}
+    if(!(q>0&&p>0)||(type==="Satış"&&q>a.qty+1e-9)){toast("Adet ve fiyatı kontrol et");return false}
     const t={id:"t_"+Date.now(),assetId:a.id,symbol:a.symbol,market:a.market,type,qty:q,price:p,fx,date:x.date||today(),before:{qty:a.qty,avgCost:a.avgCost,avgFx:a.avgFx}};
     if(type==="Alım"){const old=a.qty*a.avgCost,total=old+q*p;if(us)a.avgFx=(old*(a.avgFx||fx)+q*p*fx)/total;a.qty+=q;a.avgCost=total/a.qty}
     else{t.profit=(p-a.avgCost)*q;a.qty=Math.max(0,a.qty-q)}
@@ -276,12 +297,13 @@ const stamp=r=>Number(r.id.split("_")[1])||0;
 function undo(id){
   const r=[...S.txs,...S.dividends].find(x=>x.id===id),a=find(r.assetId);
   const changes=r.type!=="CASH";
-  if(changes&&a&&[...S.txs,...S.dividends].some(x=>x.assetId===r.assetId&&x.type!=="CASH"&&stamp(x)>stamp(r)))return alert("Önce bu hissenin daha yeni işlemlerini sil");
-  if(!confirm("Kayıt silinsin mi?"))return;
-  if(changes&&a){if(r.before)Object.assign(a,r.before);else a.qty=Math.max(0,a.qty-(r.sharesAdded||0))}
-  S.txs=S.txs.filter(x=>x.id!==id);S.dividends=S.dividends.filter(x=>x.id!==id);save();render();
+  if(changes&&a&&[...S.txs,...S.dividends].some(x=>x.assetId===r.assetId&&x.type!=="CASH"&&stamp(x)>stamp(r)))return toast("Önce bu hissenin daha yeni işlemlerini sil");
+  confirmDlg("Bu kayıt silinsin mi?",()=>{
+    if(changes&&a){if(r.before)Object.assign(a,r.before);else a.qty=Math.max(0,a.qty-(r.sharesAdded||0))}
+    S.txs=S.txs.filter(x=>x.id!==id);S.dividends=S.dividends.filter(x=>x.id!==id);save();render();
+  });
 }
-function del(id){if(confirm(find(id).symbol+" silinsin mi?")){S.assets=S.assets.filter(a=>a.id!==id);save();render()}}
+function del(id){const a=find(id);confirmDlg(a.symbol+" portföyden silinsin mi?",()=>{S.assets=S.assets.filter(x=>x.id!==id);save();render()})}
 function loadPlan(){
   for(const m in PLAN)for(const s in PLAN[m]){
     let a=S.assets.find(x=>x.symbol===s&&x.market===m);
@@ -295,7 +317,7 @@ function apply(){
   if(feed.usdTry)S.usdTry=feed.usdTry;
   S.assets.forEach(a=>{if(a.manual)return;const f=feed.data[a.symbol+":"+a.market];if(!f)return;a.price=f.price;const t=sum(f.divs,d=>d[1]);if(t)a.divVal=t/f.price*100;if(a.market==="US"&&a.qty&&!a.avgFx)a.avgFx=S.usdTry});
 }
-function suggest(us){const n=num($("amt").value);if(!(n>0))return alert("Tutarı yaz");S.budget=n;S.usShare=us;save();render()}
+function suggest(us){const n=num($("amt").value);if(!(n>0))return toast("Tutarı yaz");S.budget=n;S.usShare=us;save();render()}
 function buyPlan(){
   const B=num(S.budget),us=S.usShare??50;
   return ["BIST","US"].map(m=>{
@@ -423,17 +445,19 @@ const views={
 const ORDER=["Özet","Portföy","Temettü","Daha Fazla"];
 const ICONS={"Özet":"M3 11l9-7 9 7v9H3z","Portföy":"M3 7h18v13H3zM8 7V4h8v3","Temettü":"M12 3v18M17 7H9.5a2.5 2.5 0 000 5h5a2.5 2.5 0 010 5H6","Daha Fazla":"M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"};
 
-function resetHist(){if(confirm("Takip geçmişi (değer grafiği ve endeks kıyaslaması) bugünden yeniden başlasın mı? Hisselerin ve kayıtların etkilenmez.")){S.hist=[];save();render()}}
+function resetHist(){confirmDlg("Takip geçmişi (değer grafiği ve endeks kıyaslaması) bugünden yeniden başlasın mı? Hisselerin ve kayıtların etkilenmez.",()=>{S.hist=[];save();render()})}
 function backup(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(S)],{type:"application/json"}));a.download=`temettu-${today()}.json`;a.click()}
-async function restore(f){try{const x=JSON.parse(await f.text());if(!x.assets||!x.dividends)throw 0;S=x;S.txs=S.txs||[];S.hist=S.hist||[];apply();save();render()}catch(e){alert("Geçersiz yedek dosyası")}}
+async function restore(f){try{const x=JSON.parse(await f.text());if(!x.assets||!x.dividends)throw 0;S=x;S.txs=S.txs||[];S.hist=S.hist||[];apply();save();render();toast("Yedek yüklendi")}catch(e){toast("Geçerli bir yedek dosyası seç")}}
 function snapshot(){const t=Math.round(sum(S.assets,value)),d=today();if(t>0&&feed){S.hist=(S.hist||[]).filter(x=>x[0]!==d).concat([[d,t]]).slice(-730);save()}}
 function countUp(){const el=$("big");if(!el||tab!=="Özet"||matchMedia("(prefers-reduced-motion:reduce)").matches)return;const end=+el.dataset.v,t0=performance.now();const step=t=>{const p=Math.min(1,(t-t0)/900);el.textContent=money(end*(1-Math.pow(1-p,3)));if(p<1)requestAnimationFrame(step)};requestAnimationFrame(step)}
 function render(){
   snapshot();
-  const fresh=tab!==shown;shown=tab;
+  const fresh=tab!==shown;
+  if(fresh&&shown)dir=ORDER.indexOf(tab)>ORDER.indexOf(shown)?"right":"left";
+  shown=tab;
   $("view").className="";
   $("view").innerHTML=views[tab]();
-  if(fresh&&typeof requestAnimationFrame==="function"){void $("view").offsetWidth;$("view").className="enter";countUp()}
+  if(fresh&&typeof requestAnimationFrame==="function"){void $("view").offsetWidth;$("view").className="enter "+dir;countUp()}
   if($("nav").children.length<2){ORDER.forEach(k=>{const b=document.createElement("button");b.innerHTML=`<svg viewBox="0 0 24 24"><path d="${ICONS[k]}"/></svg>${k}`;b.onclick=()=>{tab=k;render();scrollTo(0,0)};$("nav").appendChild(b)})}
   [...$("nav").querySelectorAll("button")].forEach((b,i)=>b.classList.toggle("on",ORDER[i]===tab));
   $("navpill").style.left=`calc(6px + ${ORDER.indexOf(tab)} * (100% - 12px)/${ORDER.length})`;
